@@ -3,10 +3,15 @@ main.py
 ========
 8種類のRAGアーキテクチャをまとめて実行するデモスクリプトです。
 
-事前準備:
+事前準備 (OpenAIを使う場合):
     1. `pip install -r requirements.txt` で依存パッケージをインストールする
     2. 環境変数 OPENAI_API_KEY にOpenAIのAPIキーを設定する
        (例: Windows PowerShellの場合 `$env:OPENAI_API_KEY = "sk-..."`)
+
+事前準備 (OpenAIを使わずローカルのOllamaで動かす場合):
+    1. 環境変数 LLM_PROVIDER=ollama を設定する
+    2. `docker compose up` でOllamaサーバーとこのアプリをまとめて起動する
+       (詳細はREADME.mdを参照)
 
 実行方法:
     python main.py
@@ -25,8 +30,12 @@ from rag.agentic_rag import AgenticRAG
 
 
 def main() -> None:
-    if not os.getenv("OPENAI_API_KEY"):
-        print("環境変数 OPENAI_API_KEY が設定されていません。設定してから実行してください。")
+    provider = os.getenv("LLM_PROVIDER", "openai").lower()
+    if provider == "openai" and not os.getenv("OPENAI_API_KEY"):
+        print(
+            "環境変数 OPENAI_API_KEY が設定されていません。設定するか、"
+            "LLM_PROVIDER=ollama を設定してローカルのOllamaを使ってください。"
+        )
         return
 
     question = "海外発送の条件と製品Aの仕様を教えて"

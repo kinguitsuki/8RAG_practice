@@ -22,6 +22,36 @@ $env:OPENAI_API_KEY = "sk-..."
 python main.py
 ```
 
+## OpenAIを使わずローカル(Docker)で試す
+
+OpenAIのAPIキーがなくても、Docker上のOllamaを使ってすべてのRAGアーキテクチャを
+ローカルだけで動作確認できます。
+
+```bash
+docker compose up --build
+```
+
+- `ollama` コンテナ: ローカルLLMサーバー
+- `ollama-pull` コンテナ: 初回のみ `llama3.1`（応答生成・ツール呼び出し対応）と
+  `nomic-embed-text`（埋め込み）を自動ダウンロードする使い捨てコンテナ
+- `app` コンテナ: `LLM_PROVIDER=ollama` を設定した状態で `main.py` を実行する
+
+モデルのダウンロードには数GB・数分かかることがあります（初回のみ。以降はボリュームに
+保存されるため高速に起動します）。
+
+Dockerを使わず、ホストに直接インストールしたOllamaを使う場合は以下のように設定してください。
+
+```powershell
+# PowerShellの場合
+$env:LLM_PROVIDER = "ollama"
+$env:OLLAMA_BASE_URL = "http://localhost:11434"  # ホストのOllamaを使う場合
+ollama pull llama3.1
+ollama pull nomic-embed-text
+python main.py
+```
+
+`LLM_PROVIDER` を指定しない場合は、これまで通りOpenAIが使われます。
+
 各アーキテクチャは `rag/` フォルダの中に1ファイル1クラスとして実装されています。
 個別に試したい場合は、各ファイルを直接実行することもできます。
 
