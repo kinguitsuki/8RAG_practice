@@ -24,8 +24,8 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        ollama pull llama3.1 &&
-        ollama pull nomic-embed-text
+        ollama list | grep -q "llama3.1" || ollama pull llama3.1
+        ollama list | grep -q "nomic-embed-text" || ollama pull nomic-embed-text
     environment:
       OLLAMA_HOST: ollama:11434
 

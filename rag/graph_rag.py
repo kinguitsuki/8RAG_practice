@@ -50,15 +50,20 @@ class GraphRAG:
         指定したエンティティ（ノード）に関連するエッジ（関係）を
         「A-関係->B」という文字列の形にして取り出します。
 
+        出辺（entityが起点のエッジ）だけでなく入辺（entityが終点のエッジ）も
+        対象にする。例えば質問文に「製品A」が含まれず「バッテリー」のみが
+        含まれる場合でも、"製品A-3000mAh->バッテリー" という入辺を
+        取りこぼさずに拾えるようにするため。
+
         本来はNER(固有表現抽出)で質問文からエンティティを抽出しますが、
         ここでは簡略化のため、質問にノード名が含まれるかで判定しています。
         """
         if entity not in self.graph:
             return ""
-        facts = [
-            f"{u}-{data['relation']}->{v}"
-            for u, v, data in self.graph.edges(entity, data=True)
-        ]
+        edges = list(self.graph.in_edges(entity, data=True)) + list(
+            self.graph.out_edges(entity, data=True)
+        )
+        facts = [f"{u}-{data['relation']}->{v}" for u, v, data in edges]
         return "\n".join(facts)
 
     def run(self, question: str) -> str:
