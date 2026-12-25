@@ -1,0 +1,646 @@
+{
+ "note": "決定的な偽埋め込み・偽LLMによる挙動の記録。実品質の評価ではない。 / Behaviour under deterministic fake embeddings and a fake LLM; not a quality evaluation.",
+ "corpus_size": 12,
+ "scenarios": {
+  "naive": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 1,
+   "searches": 1,
+   "steps": 2,
+   "events": [
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "product_b"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 271,
+   "note_added": false
+  },
+  "multimodal": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 1,
+   "searches": 1,
+   "steps": 2,
+   "events": [
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "product_b",
+    "caption"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 310,
+   "note_added": false
+  },
+  "hyde": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 2,
+   "searches": 1,
+   "steps": 3,
+   "events": [
+    "llm:hypothesize",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "postage"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 239,
+   "note_added": false
+  },
+  "corrective_ok": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 2,
+   "searches": 1,
+   "steps": 3,
+   "events": [
+    "search:vector",
+    "llm:answer",
+    "llm:grade"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "product_b"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 234,
+   "note_added": false
+  },
+  "corrective_ng": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 4,
+   "searches": 2,
+   "steps": 6,
+   "events": [
+    "search:vector",
+    "llm:answer",
+    "llm:grade",
+    "llm:rewrite",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "returns",
+    "overseas",
+    "product_a",
+    "postage",
+    "warranty",
+    "product_b"
+   ],
+   "zero_similarity_hits": 2,
+   "prompt_chars": 340,
+   "note_added": false
+  },
+  "corrective_error": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 4,
+   "searches": 2,
+   "steps": 6,
+   "events": [
+    "search:vector",
+    "llm:answer",
+    "llm:grade",
+    "llm:rewrite",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "returns",
+    "overseas",
+    "product_a",
+    "postage",
+    "warranty",
+    "product_b"
+   ],
+   "zero_similarity_hits": 2,
+   "prompt_chars": 340,
+   "note_added": false
+  },
+  "corrective_no_new": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 3,
+   "searches": 2,
+   "steps": 5,
+   "events": [
+    "search:vector",
+    "llm:answer",
+    "llm:grade",
+    "llm:rewrite",
+    "search:vector"
+   ],
+   "evidence": [
+    "returns",
+    "overseas",
+    "product_a",
+    "postage",
+    "warranty",
+    "payment",
+    "points",
+    "support",
+    "product_b",
+    "gift",
+    "account",
+    "store"
+   ],
+   "zero_similarity_hits": 17,
+   "prompt_chars": 533,
+   "note_added": true
+  },
+  "graph": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 1,
+   "searches": 1,
+   "steps": 2,
+   "events": [
+    "search:graph",
+    "llm:answer"
+   ],
+   "evidence": [
+    "graph:防水性能",
+    "graph:バッテリー",
+    "graph:配送方法"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 200,
+   "note_added": false
+  },
+  "hybrid": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 1,
+   "searches": 2,
+   "steps": 3,
+   "events": [
+    "search:vector",
+    "search:graph",
+    "llm:answer"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "product_b",
+    "graph:防水性能",
+    "graph:バッテリー",
+    "graph:配送方法"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 340,
+   "note_added": false
+  },
+  "adaptive_easy": {
+   "question": "こんにちは",
+   "llm_calls": 2,
+   "searches": 0,
+   "steps": 2,
+   "events": [
+    "llm:classify",
+    "llm:answer"
+   ],
+   "evidence": [],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 26,
+   "note_added": false
+  },
+  "adaptive_guard": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 2,
+   "searches": 1,
+   "steps": 3,
+   "events": [
+    "llm:classify",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "product_b"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 234,
+   "note_added": false
+  },
+  "adaptive_normal": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 2,
+   "searches": 1,
+   "steps": 3,
+   "events": [
+    "llm:classify",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "product_b"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 234,
+   "note_added": false
+  },
+  "adaptive_complex": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 3,
+   "searches": 2,
+   "steps": 5,
+   "events": [
+    "llm:classify",
+    "llm:decompose",
+    "search:vector",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "returns",
+    "overseas",
+    "product_a",
+    "support",
+    "product_b",
+    "store"
+   ],
+   "zero_similarity_hits": 1,
+   "prompt_chars": 331,
+   "note_added": false
+  },
+  "adaptive_no_split": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 3,
+   "searches": 1,
+   "steps": 4,
+   "events": [
+    "llm:classify",
+    "llm:decompose",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "overseas",
+    "product_a",
+    "product_b"
+   ],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 234,
+   "note_added": false
+  },
+  "agentic_none": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 1,
+   "searches": 0,
+   "steps": 1,
+   "events": [
+    "llm:answer"
+   ],
+   "evidence": [],
+   "zero_similarity_hits": 0,
+   "prompt_chars": 239,
+   "note_added": false
+  },
+  "agentic_one": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 2,
+   "searches": 1,
+   "steps": 3,
+   "events": [
+    "llm:choose_tool",
+    "search:vector",
+    "llm:answer"
+   ],
+   "evidence": [
+    "returns",
+    "overseas",
+    "product_a"
+   ],
+   "zero_similarity_hits": 2,
+   "prompt_chars": 367,
+   "note_added": false
+  },
+  "agentic_two": {
+   "question": "海外発送の条件と製品Aの仕様を教えて",
+   "llm_calls": 3,
+   "searches": 2,
+   "steps": 5,
+   "events": [
+    "llm:choose_tool",
+    "search:vector",
+    "llm:choose_tool",
+    "search:web",
+    "llm:answer"
+   ],
+   "evidence": [
+    "returns",
+    "overseas",
+    "product_a",
+    "web"
+   ],
+   "zero_similarity_hits": 2,
+   "prompt_chars": 420,
+   "note_added": false
+  }
+ },
+ "sample_data": {
+  "chunks": 4,
+  "longest_document_chars": 35,
+  "naive_retrieved": 3,
+  "multimodal_total": 5,
+  "multimodal_retrieved": 4,
+  "corrective_after_extra_search": 4
+ },
+ "top_k": {
+  "questions": 12,
+  "gold_rank": {
+   "返品は何日以内に返金できますか": 1,
+   "海外発送の関税は誰が負担しますか": 1,
+   "製品Aのバッテリー容量は": 1,
+   "いくら以上の購入で送料が無料になりますか": 1,
+   "保証期間は何年間ですか": 1,
+   "支払いにクレジットカードは使えますか": 1,
+   "100円で何ポイントたまりますか": 1,
+   "サポート窓口は何時まで営業していますか": 1,
+   "製品Bの重さと色は": 1,
+   "ギフト包装の料金はいくらですか": 1,
+   "ログインのパスワードを忘れました": 1,
+   "実店舗はどこにありますか": 1
+  },
+  "gold_rank_paraphrased": {
+   "買った物を送り返したらお金は戻りますか": 12,
+   "外国へ送るときの税金は誰が払いますか": 5,
+   "あの端末は水に強いですか": 4,
+   "配達の費用をただにするにはどうすればいいですか": 12,
+   "壊れたら無料で直してもらえますか": 8,
+   "カードで払えますか": 1,
+   "買い物をすると何かたまりますか": 1,
+   "電話で相談できる時間を知りたい": 1,
+   "軽いほうの製品はどれですか": 1,
+   "プレゼント用に包んでもらえますか": 7,
+   "暗証番号を思い出せません": 12,
+   "直接見て買える場所はありますか": 1
+  },
+  "hits_at_k": {
+   "1": 12,
+   "2": 12,
+   "3": 12,
+   "4": 12,
+   "5": 12,
+   "6": 12
+  },
+  "hits_at_k_paraphrased": {
+   "1": 5,
+   "2": 5,
+   "3": 5,
+   "4": 6,
+   "5": 7,
+   "6": 7
+  },
+  "context_chars": {
+   "1": 34,
+   "2": 69,
+   "3": 99,
+   "4": 133,
+   "5": 168,
+   "6": 202
+  },
+  "two_topic_ranking": [
+   [
+    "overseas",
+    0.123
+   ],
+   [
+    "product_a",
+    0.081
+   ],
+   [
+    "product_b",
+    0.045
+   ],
+   [
+    "returns",
+    0.0
+   ],
+   [
+    "postage",
+    0.0
+   ],
+   [
+    "warranty",
+    0.0
+   ]
+  ]
+ },
+ "chunking": {
+  "k": 3,
+  "manual_chars": 400,
+  "questions": 12,
+  "size_sweep": [
+   {
+    "chunk_size": 10,
+    "chunk_overlap": 1,
+    "chunks": 48,
+    "answers_intact": 8,
+    "answers_retrieved": 2,
+    "mean_context_chars": 23.7
+   },
+   {
+    "chunk_size": 15,
+    "chunk_overlap": 1,
+    "chunks": 36,
+    "answers_intact": 7,
+    "answers_retrieved": 6,
+    "mean_context_chars": 33
+   },
+   {
+    "chunk_size": 20,
+    "chunk_overlap": 2,
+    "chunks": 25,
+    "answers_intact": 11,
+    "answers_retrieved": 11,
+    "mean_context_chars": 48.7
+   },
+   {
+    "chunk_size": 30,
+    "chunk_overlap": 3,
+    "chunks": 22,
+    "answers_intact": 11,
+    "answers_retrieved": 10,
+    "mean_context_chars": 51.1
+   },
+   {
+    "chunk_size": 40,
+    "chunk_overlap": 4,
+    "chunks": 12,
+    "answers_intact": 12,
+    "answers_retrieved": 12,
+    "mean_context_chars": 96.8
+   },
+   {
+    "chunk_size": 80,
+    "chunk_overlap": 8,
+    "chunks": 6,
+    "answers_intact": 12,
+    "answers_retrieved": 12,
+    "mean_context_chars": 196.2
+   },
+   {
+    "chunk_size": 150,
+    "chunk_overlap": 15,
+    "chunks": 3,
+    "answers_intact": 12,
+    "answers_retrieved": 12,
+    "mean_context_chars": 398
+   },
+   {
+    "chunk_size": 300,
+    "chunk_overlap": 30,
+    "chunks": 2,
+    "answers_intact": 12,
+    "answers_retrieved": 12,
+    "mean_context_chars": 399
+   }
+  ],
+  "overlap_sweep": [
+   {
+    "chunk_size": 15,
+    "chunk_overlap": 0,
+    "chunks": 34,
+    "answers_intact": 5,
+    "answers_retrieved": 5,
+    "mean_context_chars": 32.1
+   },
+   {
+    "chunk_size": 15,
+    "chunk_overlap": 3,
+    "chunks": 36,
+    "answers_intact": 11,
+    "answers_retrieved": 8,
+    "mean_context_chars": 36.5
+   },
+   {
+    "chunk_size": 15,
+    "chunk_overlap": 6,
+    "chunks": 43,
+    "answers_intact": 12,
+    "answers_retrieved": 8,
+    "mean_context_chars": 37.8
+   },
+   {
+    "chunk_size": 15,
+    "chunk_overlap": 9,
+    "chunks": 54,
+    "answers_intact": 12,
+    "answers_retrieved": 9,
+    "mean_context_chars": 41.2
+   },
+   {
+    "chunk_size": 15,
+    "chunk_overlap": 12,
+    "chunks": 87,
+    "answers_intact": 12,
+    "answers_retrieved": 9,
+    "mean_context_chars": 43.7
+   }
+  ]
+ },
+ "hyde": [
+  {
+   "key": "question",
+   "text": "あの端末は水に強い？",
+   "gold": 0.0,
+   "best_other": 0.0,
+   "top": "none"
+  },
+  {
+   "key": "vague",
+   "text": "この製品は水に濡れても大丈夫な設計です。",
+   "gold": 0.115,
+   "best_other": 0.116,
+   "top": "shipping"
+  },
+  {
+   "key": "one_word",
+   "text": "この製品は防水性能を持ち、水に強い設計です。",
+   "gold": 0.364,
+   "best_other": 0.111,
+   "top": "product"
+  },
+  {
+   "key": "two_words",
+   "text": "この製品はIP67の防水性能を持ち、水に強い設計です。",
+   "gold": 0.523,
+   "best_other": 0.099,
+   "top": "product"
+  },
+  {
+   "key": "specific",
+   "text": "この製品はIP67の防水性能を持ち、水に強い設計です。バッテリーは3000mAhです。",
+   "gold": 0.77,
+   "best_other": 0.204,
+   "top": "product"
+  }
+ ],
+ "recursion_limit": [
+  {
+   "limit": 2,
+   "llm_calls_until_stop": 1,
+   "searches_until_stop": 1,
+   "max_tool_rounds_that_finish": 0
+  },
+  {
+   "limit": 4,
+   "llm_calls_until_stop": 2,
+   "searches_until_stop": 2,
+   "max_tool_rounds_that_finish": 1
+  },
+  {
+   "limit": 6,
+   "llm_calls_until_stop": 3,
+   "searches_until_stop": 3,
+   "max_tool_rounds_that_finish": 2
+  },
+  {
+   "limit": 8,
+   "llm_calls_until_stop": 4,
+   "searches_until_stop": 4,
+   "max_tool_rounds_that_finish": 3
+  },
+  {
+   "limit": 10,
+   "llm_calls_until_stop": 5,
+   "searches_until_stop": 5,
+   "max_tool_rounds_that_finish": 4
+  },
+  {
+   "limit": 15,
+   "llm_calls_until_stop": 8,
+   "searches_until_stop": 7,
+   "max_tool_rounds_that_finish": 6
+  },
+  {
+   "limit": 20,
+   "llm_calls_until_stop": 10,
+   "searches_until_stop": 10,
+   "max_tool_rounds_that_finish": 9
+  },
+  {
+   "limit": 25,
+   "llm_calls_until_stop": 13,
+   "searches_until_stop": 12,
+   "max_tool_rounds_that_finish": 11
+  }
+ ],
+ "metric": {
+  "k": 3,
+  "compared": 7,
+  "same_raw": 2,
+  "same_normalized": 7
+ }
+}

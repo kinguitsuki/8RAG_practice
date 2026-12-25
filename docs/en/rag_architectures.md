@@ -3,6 +3,7 @@
 # Reference Guide to the 8 RAG Architectures
 
 A one-by-one summary of what each architecture does, based on the implementation code under `rag/`.
+For figures and measured values, see the [implementation summary](implementation_summary.md).
 
 ---
 

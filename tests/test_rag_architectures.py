@@ -78,6 +78,15 @@ def test_fake_embedding_is_stable_across_processes():
     assert len(outputs) == 1
 
 
+def test_fake_embedding_ranks_the_same_by_l2_and_cosine():
+    # FAISS は L2 距離、インメモリ実装はコサイン類似度で並べる。長さ 1 のベクトルなら順位が一致し、
+    # FAISS がある環境でもない環境でも、このファイルのテストが同じ結果になる。
+    emb = BigramEmbeddings()
+    for text in [*CORPUS.values(), "送料は国内一律ですか"]:
+        assert sum(x * x for x in emb.embed_query(text)) == pytest.approx(1.0)
+    assert sum(emb.embed_query("")) == 0  # 空の文でもゼロ除算しない
+
+
 @pytest.mark.parametrize("value", ["olama", "OpenAl", "azure"])
 def test_unknown_provider_is_rejected(monkeypatch, value):
     monkeypatch.setenv("LLM_PROVIDER", value)

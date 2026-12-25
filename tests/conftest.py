@@ -4,6 +4,7 @@
 そうすると、回答の文字列を見れば「どの文書が根拠として LLM に渡ったか」が分かる。
 = RAG の肝である検索(どの文書を拾うか)を、LLM の気まぐれなしで検査できる。
 """
+import math
 import sys
 import zlib
 from pathlib import Path
@@ -26,15 +27,24 @@ class BigramEmbeddings(Embeddings):
 
     添字は zlib.crc32 で決める。組み込みの hash(str) はプロセスごとに値が変わるため、
     テストがたまに失敗し、図も再現しなくなる。
-    DIM は、別々の 2 文字組が同じ添字に重なって偽の類似度が出にくい大きさにしている。"""
+    DIM は、別々の 2 文字組が同じ添字に重なって偽の類似度が出にくい大きさにしている。
+
+    ベクトルは長さ 1 にそろえる。FAISS(LangChain の既定)は L2 距離、インメモリ実装は
+    コサイン類似度で並べるので、長さがそろっていないと、どちらを使うかで検索結果が変わる。"""
 
     DIM = 65536
 
-    def _vec(self, text: str) -> List[float]:
+    def counts(self, text: str) -> List[float]:
+        """長さをそろえる前の、出現数そのもの。"""
         v = [0.0] * self.DIM
         for i in range(len(text) - 1):
             v[zlib.crc32(text[i : i + 2].encode("utf-8")) % self.DIM] += 1.0
         return v
+
+    def _vec(self, text: str) -> List[float]:
+        v = self.counts(text)
+        length = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / length for x in v]
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         return [self._vec(t) for t in texts]

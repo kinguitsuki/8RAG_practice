@@ -21,8 +21,21 @@ flowchart LR
 
 - **Differences in retrieval are checked by tests.** The LLM is replaced with a fake that returns the prompt as-is, only 1–2 of 12 documents are retrieved, and the tests check exactly which documents were passed as evidence, with none missing and none extra. No API key or Ollama is needed, and `pytest` finishes in around 10 seconds (see below)
 - **Correspondence to papers is explicit.** [docs/en/papers.md](docs/en/papers.md) lists the original paper for each method and what this code simplifies
-- **See it in figures.** The differences in retrieval are shown in [docs/img/](docs/img/) and in the figure below
+- **See it in figures.** The [implementation summary](docs/en/implementation_summary.md) shows the flows, the branches and the effect of parameters with figures and measured values
 - **Supports LangChain 1.x.** The old APIs (such as `AgentExecutor`) are not used
+
+## Documents
+
+| Document | Contents |
+|---|---|
+| [Implementation summary](docs/en/implementation_summary.md) | The 8 methods in figures and measured tables; parameters, design decisions, known limitations |
+| [Guide to each method](docs/en/rag_architectures.md) | The idea and the flow of each method |
+| [Reference papers](docs/en/papers.md) | The original papers and what was simplified |
+| [Q&A table](docs/en/rag_qa.md) | Questions and answers |
+
+![Flow of the 8 methods](docs/img/impl_flows_en.png)
+
+> The counts in the figure measure behaviour with a fake embedding and a fake LLM. They are not an evaluation of real quality.
 
 ## Figure: Why HyDE helps (and when it does not)
 
@@ -163,7 +176,8 @@ The fake embedding uses a fixed hash (CRC-32) whose values do not change from ru
 | 7 of the 8 architectures (Naive, Multimodal, HyDE, Corrective, Graph, Hybrid, Adaptive) | Tested with a fake LLM |
 | Agentic RAG | With a fake LLM and a fake web search, only the distinction of sources in tool results and the limit on the number of calls are tested. **Running with a real LLM (whether it can choose the right tools) is unverified** |
 | `main.py` and `docker-compose.yml` | Tests check that the rest still run even if creating one RAG fails, and the compose configuration. Starting the containers is **not run** |
-| Total number of tests | 66 (the count pytest displays, with each parameter variation counted as one) |
+| Figures and tables in the implementation summary | Tests check that the recorded values match the code's behaviour, and that the function names in the figures exist in the code |
+| Total number of tests | 87 (the count pytest displays, with each parameter variation counted as one) |
 | Answer quality with a real LLM and embeddings | **Not evaluated**. This was set up without an OpenAI API key or an Ollama runtime environment |
 
 ## Reference papers
