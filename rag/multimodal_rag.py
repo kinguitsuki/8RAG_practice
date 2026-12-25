@@ -23,7 +23,14 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.documents import Document
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
+from rag.common import (
+    CONTEXT_RULE,
+    build_vectorstore,
+    get_embeddings,
+    get_llm,
+    get_sample_chunks,
+    wrap_context,
+)
 
 
 class MultimodalRAG:
@@ -32,7 +39,7 @@ class MultimodalRAG:
     同じベクトル空間で横断検索するクラスです。
     """
 
-    def __init__(self) -> None:
+    def __init__(self, k: int = 4) -> None:
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
@@ -49,18 +56,19 @@ class MultimodalRAG:
         # こうすることで「テキストの根拠」と「画像の根拠」を区別せず横断検索できる。
         all_chunks = get_sample_chunks() + image_captions
         self.vectorstore = build_vectorstore(all_chunks, self.embeddings)
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": 4})
+        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
 
         self.prompt = ChatPromptTemplate.from_template(
             "以下は、テキスト文書と画像の説明文（キャプション）が混在したコンテキストです。\n"
-            "情報源の種類を意識しつつ、質問に日本語で回答してください。\n\n"
+            "情報源の種類を意識しつつ、質問に日本語で回答してください。\n"
+            f"{CONTEXT_RULE}\n\n"
             "コンテキスト:\n{context}\n\n"
             "質問: {question}"
         )
 
     def run(self, question: str) -> str:
         docs = self.retriever.invoke(question)
-        context = "\n".join(doc.page_content for doc in docs)
+        context = wrap_context("\n".join(doc.page_content for doc in docs))
         chain = self.prompt | self.llm | StrOutputParser()
         return chain.invoke({"context": context, "question": question})
 

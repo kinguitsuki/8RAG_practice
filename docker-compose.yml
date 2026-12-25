@@ -2,11 +2,12 @@ services:
   # ローカルでLLM/埋め込みモデルを動かすOllamaサーバー。
   # OpenAIのAPIキーがなくても、このコンテナだけで質問応答・埋め込み生成ができる。
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.26
     volumes:
       - ollama_data:/root/.ollama
+    # 認証が無いAPIなので、このPCからだけ使えるようにする(LANには公開しない)。
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 5s
@@ -17,13 +18,15 @@ services:
   # 一度ダウンロードすればollama_dataボリュームに保存されるため、
   # 2回目以降の起動では実行してもすぐ終わる。
   ollama-pull:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.26
     depends_on:
       ollama:
         condition: service_healthy
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        # どちらかの pull に失敗したら非0で終了し、app を起動させない。
+        set -e
         ollama list | grep -q "llama3.1" || ollama pull llama3.1
         ollama list | grep -q "nomic-embed-text" || ollama pull nomic-embed-text
     environment:

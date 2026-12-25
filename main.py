@@ -19,6 +19,7 @@ main.py
 
 import os
 
+from rag.common import get_provider
 from rag.naive_rag import NaiveRAG
 from rag.multimodal_rag import MultimodalRAG
 from rag.hyde_rag import HyDERAG
@@ -30,8 +31,7 @@ from rag.agentic_rag import AgenticRAG
 
 
 def main() -> None:
-    provider = os.getenv("LLM_PROVIDER", "openai").lower()
-    if provider == "openai" and not os.getenv("OPENAI_API_KEY"):
+    if get_provider() == "openai" and not os.getenv("OPENAI_API_KEY"):
         print(
             "環境変数 OPENAI_API_KEY が設定されていません。設定するか、"
             "LLM_PROVIDER=ollama を設定してローカルのOllamaを使ってください。"
@@ -40,24 +40,26 @@ def main() -> None:
 
     question = "海外発送の条件と製品Aの仕様を教えて"
 
+    # ここではクラスを並べるだけにして、生成は下の try の中で行う。
+    # 生成時にも埋め込みAPIの呼び出しなどで失敗しうるため。
     demos = [
-        ("1. Naive RAG", NaiveRAG(), question),
-        ("2. Multimodal RAG", MultimodalRAG(), "USB-Cポートはどこにありますか？"),
-        ("3. HyDE RAG", HyDERAG(), question),
-        ("4. Corrective RAG", CorrectiveRAG(), question),
-        ("5. Graph RAG", GraphRAG(), "製品Aの特性について教えて"),
-        ("6. Hybrid RAG", HybridRAG(), "製品Aの仕様を教えて"),
-        ("7. Adaptive RAG", AdaptiveRAG(), "送料はいくらですか？"),
+        ("1. Naive RAG", NaiveRAG, question),
+        ("2. Multimodal RAG", MultimodalRAG, "USB-Cポートはどこにありますか？"),
+        ("3. HyDE RAG", HyDERAG, question),
+        ("4. Corrective RAG", CorrectiveRAG, question),
+        ("5. Graph RAG", GraphRAG, "製品Aの特性について教えて"),
+        ("6. Hybrid RAG", HybridRAG, "製品Aの仕様を教えて"),
+        ("7. Adaptive RAG", AdaptiveRAG, "送料はいくらですか？"),
         # AgenticRAGはWeb検索を行うため、実行環境によっては時間がかかったり
         # ネットワーク制限で失敗する場合がある点に注意。
-        ("8. Agentic RAG", AgenticRAG(), "海外発送ルールと国際配送の一般的な相場をまとめて"),
+        ("8. Agentic RAG", AgenticRAG, "海外発送ルールと国際配送の一般的な相場をまとめて"),
     ]
 
-    for title, rag, q in demos:
+    for title, rag_class, q in demos:
         print(f"\n=== {title} ===")
         print(f"質問: {q}")
         try:
-            print(f"回答: {rag.run(q)}")
+            print(f"回答: {rag_class().run(q)}")
         except Exception as e:  # デモ全体が1つのエラーで止まらないようにする
             print(f"実行中にエラーが発生しました: {e}")
 

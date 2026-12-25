@@ -22,7 +22,14 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
+from rag.common import (
+    CONTEXT_RULE,
+    build_vectorstore,
+    get_embeddings,
+    get_llm,
+    get_sample_chunks,
+    wrap_context,
+)
 
 
 class HyDERAG:
@@ -30,7 +37,8 @@ class HyDERAG:
     「仮の回答」を経由して検索精度を上げるRAGアーキテクチャです。
     """
 
-    def __init__(self) -> None:
+    def __init__(self, k: int = 3) -> None:
+        self.k = k
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
@@ -46,7 +54,8 @@ class HyDERAG:
         )
 
         self.answer_prompt = ChatPromptTemplate.from_template(
-            "以下のコンテキストを参考に、質問に日本語で回答してください。\n\n"
+            "以下のコンテキストを参考に、質問に日本語で回答してください。\n"
+            f"{CONTEXT_RULE}\n\n"
             "コンテキスト:\n{context}\n\n"
             "質問: {question}"
         )
@@ -59,8 +68,8 @@ class HyDERAG:
         # 2. 仮の回答をベクトル化し、そのベクトルに近い文書を検索する
         #    （質問文そのままではなく、仮回答の埋め込みで検索するのがHyDEの核心部分）
         query_vector = self.embeddings.embed_query(hypothetical_answer)
-        docs = self.vectorstore.similarity_search_by_vector(query_vector, k=3)
-        context = "\n".join(doc.page_content for doc in docs)
+        docs = self.vectorstore.similarity_search_by_vector(query_vector, k=self.k)
+        context = wrap_context("\n".join(doc.page_content for doc in docs))
 
         # 3. 検索結果をもとに、最終回答を生成する
         answer_chain = self.answer_prompt | self.llm | StrOutputParser()

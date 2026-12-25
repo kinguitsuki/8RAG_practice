@@ -21,7 +21,14 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
+from rag.common import (
+    CONTEXT_RULE,
+    build_vectorstore,
+    get_embeddings,
+    get_llm,
+    get_sample_chunks,
+    wrap_context,
+)
 from rag.graph_rag import GraphRAG
 
 
@@ -30,13 +37,13 @@ class HybridRAG:
     ベクトル検索とグラフ検索を併用するRAGです。
     """
 
-    def __init__(self) -> None:
+    def __init__(self, k: int = 3) -> None:
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
         self.vectorstore = build_vectorstore(chunks, self.embeddings)
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": 3})
+        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
 
         # グラフ検索部分は GraphRAG クラスをそのまま再利用する。
         # （アーキテクチャを部品として組み合わせられることを示す狙いもある）
@@ -44,7 +51,8 @@ class HybridRAG:
 
         self.prompt = ChatPromptTemplate.from_template(
             "以下は、文書検索の結果とナレッジグラフから得られた関係情報です。\n"
-            "両方を踏まえて質問に日本語で回答してください。\n\n"
+            "両方を踏まえて質問に日本語で回答してください。\n"
+            f"{CONTEXT_RULE}\n\n"
             "【文書検索の結果】\n{vector_context}\n\n"
             "【グラフの関係情報】\n{graph_context}\n\n"
             "質問: {question}"
@@ -53,15 +61,10 @@ class HybridRAG:
     def run(self, question: str) -> str:
         # 1. ベクトル検索
         docs = self.retriever.invoke(question)
-        vector_context = "\n".join(doc.page_content for doc in docs)
+        vector_context = wrap_context("\n".join(doc.page_content for doc in docs))
 
         # 2. グラフ検索（質問に含まれるノードから関係を辿る）
-        matched_entities = [
-            node for node in self.graph_rag.graph.nodes if node in question
-        ]
-        graph_context = "\n".join(
-            self.graph_rag._retrieve_facts(e) for e in matched_entities
-        ) or "関連情報なし"
+        graph_context = wrap_context(self.graph_rag.search_facts(question))
 
         # 3. 両方のコンテキストを合わせてLLMに回答させる
         chain = self.prompt | self.llm | StrOutputParser()

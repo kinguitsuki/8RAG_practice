@@ -2,11 +2,13 @@
 
 出力: docs/img/hyde_effect.png
   「質問そのもの」と「HyDE の仮回答」を、それぞれサンプル文書 4 件とどれだけ似ているかで比べる。
-  質問が短く文書と語が重ならないとき、仮回答で検索すると正しい文書に近づくことを示す。
+  質問と文書に共通の 2 文字組が無いと、この埋め込みでは類似度がすべて 0 になり、順位が決まらない。
+  仮回答は文書と語が重なるので差がつく。ただし、どれだけ差がつくかは仮回答の書き方しだいで、
+  正解の文書が 1 位にならない書き方もある(その例も一緒に描く)。
 
 注意: 埋め込みは tests/conftest.py と同じ「文字 2 文字組」の簡易版です。
 実際の埋め込みモデル(OpenAI / nomic-embed-text)の数値ではありません。仕組みを見るための図です。
-仮回答は LLM が作った体で、ここでは固定の文を使っています。
+仮回答は LLM が作った体で、ここでは固定の文を使っています。何度実行しても同じ数値になります。
 """
 import sys
 from pathlib import Path
@@ -26,7 +28,10 @@ from tests.conftest import BigramEmbeddings  # noqa: E402
 plt.rcParams["font.family"] = ["Yu Gothic", "Meiryo", "MS Gothic", "sans-serif"]
 
 QUESTION = "あの端末は水に強い？"
+# 正解の文書にある語(IP67・3000mAh など)を言い当てた、HyDE に有利な仮回答
 HYPOTHETICAL = "この製品はIP67の防水性能を持ち、水に強い設計です。バッテリーは3000mAhです。"
+# 意味は合っているが、文書と語があまり重ならない仮回答
+HYPOTHETICAL_VAGUE = "この製品は水に濡れても大丈夫な設計です。"
 
 
 def cosine(a, b):
@@ -41,13 +46,21 @@ def main():
     doc_vecs = emb.embed_documents([d.page_content for d in docs])
     q = emb.embed_query(QUESTION)
     h = emb.embed_query(HYPOTHETICAL)
+    g = emb.embed_query(HYPOTHETICAL_VAGUE)
     sq = [cosine(q, v) for v in doc_vecs]
+    sg = [cosine(g, v) for v in doc_vecs]
     sh = [cosine(h, v) for v in doc_vecs]
 
     x = np.arange(len(docs))
     fig, ax = plt.subplots(figsize=(7.5, 4))
-    ax.bar(x - 0.2, sq, 0.4, label=f"質問そのもの: 「{QUESTION}」", color="#90a4ae")
-    ax.bar(x + 0.2, sh, 0.4, label="HyDE の仮回答", color="#1e88e5")
+    series = [
+        (sq, f"質問そのもの: 「{QUESTION}」", "#90a4ae"),
+        (sg, "仮回答(語があまり重ならない例)", "#f9a825"),
+        (sh, "仮回答(文書の語を言い当てた例)", "#1e88e5"),
+    ]
+    for offset, (values, label, color) in zip((-0.27, 0, 0.27), series):
+        bars = ax.bar(x + offset, values, 0.27, label=label, color=color)
+        ax.bar_label(bars, fmt="%.2f", fontsize=7)  # 0 の棒は見えないので数値も書く
     ax.set_xticks(x, [f"{l}\n" + docs[i].page_content[:10] + "…" for i, l in enumerate(labels)])
     ax.set_ylabel("コサイン類似度")
     ax.set_title("HyDE の効果(簡易埋め込みでの例): 正解の文書は product")
@@ -58,8 +71,10 @@ def main():
     fig.savefig(out, dpi=130)
     print(out)
     print("質問:", [round(s, 3) for s in sq])
-    print("仮回答:", [round(s, 3) for s in sh])
-    print("1位 質問:", labels[int(np.argmax(sq))], "/ 仮回答:", labels[int(np.argmax(sh))])
+    print("仮回答(語があまり重ならない):", [round(s, 3) for s in sg])
+    print("仮回答(語を言い当てた):", [round(s, 3) for s in sh])
+    for name, values in (("質問", sq), ("重ならない仮回答", sg), ("言い当てた仮回答", sh)):
+        print(f"1位 {name}:", labels[int(np.argmax(values))] if max(values) > 0 else "なし(すべて 0)")
 
 
 if __name__ == "__main__":

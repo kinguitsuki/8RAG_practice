@@ -1,49 +1,181 @@
-# Eight RAG architectures, side by side
+🌐 **English** | [日本語](README.md)
 
-> Japanese documentation is primary: [README.md](README.md). This page is an English summary.
+# Implementations of 8 RAG Architectures
 
-Eight Retrieval-Augmented Generation designs, one class per file, runnable on the **same data and the same questions** with either OpenAI or a local Ollama (Docker).
+A learning project that implements 8 representative kinds of RAG (Retrieval-Augmented Generation), one class per file, so that they can be **compared on the same data and the same questions**.
+It runs with OpenAI or with a local Ollama (Docker).
 
 ```mermaid
 flowchart LR
     Q[Question] --> N["01 Naive<br/>retrieve → generate"]
-    Q --> M["02 Multimodal<br/>image captions indexed too"]
     Q --> H["03 HyDE<br/>search with a hypothetical answer"]
-    Q --> C["04 Corrective<br/>self-grade → retrieve again"]
-    Q --> G["05 Graph<br/>follow relations"]
+    Q --> C["04 Corrective<br/>self-grade → rewrite and retrieve more"]
+    Q --> G["05 Graph<br/>follow relationships"]
     Q --> Y["06 Hybrid<br/>vector + graph"]
-    Q --> A["07 Adaptive<br/>route by difficulty"]
-    Q --> T["08 Agentic<br/>LLM picks tools"]
+    Q --> A["07 Adaptive<br/>switch by difficulty"]
+    Q --> T["08 Agentic<br/>autonomously choose tools"]
+    Q --> M["02 Multimodal<br/>also search image captions"]
 ```
 
-## What is in here
+## Features
 
-- **Retrieval differences are tested, not assumed.** The LLM is replaced by an echo that returns its prompt, so tests check *which documents were passed as evidence* — no API key, Ollama, or faiss needed (falls back to LangChain's in-memory vector store).
-- **Papers mapped to code**, including what the code simplifies: [docs/papers.md](docs/papers.md) (RAG 2005.11401, HyDE 2212.10496, CRAG 2401.15884, Adaptive-RAG 2403.14403, GraphRAG 2404.16130, HybridRAG 2408.04948, ReAct 2210.03629, Self-RAG 2310.11511, RAG survey 2312.10997).
-- **Ported to LangChain 1.x**: all nine modules failed to import on the current release before; the agent now uses `langchain.agents.create_agent` and prints its tool-call trace.
+- **Differences in retrieval are checked by tests.** The LLM is replaced with a fake that returns the prompt as-is, only 1–2 of 12 documents are retrieved, and the tests check exactly which documents were passed as evidence, with none missing and none extra. No API key or Ollama is needed, and `pytest` finishes in around 10 seconds (see below)
+- **Correspondence to papers is explicit.** [docs/en/papers.md](docs/en/papers.md) lists the original paper for each method and what this code simplifies
+- **See it in figures.** The differences in retrieval are shown in [docs/img/](docs/img/) and in the figure below
+- **Supports LangChain 1.x.** The old APIs (such as `AgentExecutor`) are not used
 
-### Why HyDE helps (figure)
+## Figure: Why HyDE helps (and when it does not)
 
-When the query shares few words with the document (e.g. "is that device waterproof?" vs "IP67 water resistance"), retrieving with the raw query ranks the wrong document first.
-HyDE asks an LLM for a *hypothetical answer* and retrieves with that.
+HyDE has the LLM create a "hypothetical answer" and searches with its embedding. The figure below uses the question "Is that device water-resistant?" and compares how similar each search text is to the correct document (product).
 
-![HyDE effect](docs/img/hyde_effect.png)
+| Text used for the search | Similarity to the correct document (product) | Highest among the others | Rank 1 |
+|---|---|---|---|
+| The question itself | 0.000 | 0.000 | Undetermined (all 4 documents are 0) |
+| Hypothetical answer: "This product is designed to be fine even if it gets wet." | 0.115 | 0.116 | shipping (**wrong**, by a narrow margin) |
+| Hypothetical answer: "This product has IP67 waterproof performance and a water-resistant design. The battery is 3000mAh." | 0.770 | 0.204 | product (correct) |
 
-> Illustration with a toy character-bigram embedding and a fixed hypothetical answer — not numbers from a real embedding model. Regenerate with `python scripts/plot_retrieval.py`.
+- The question and the documents share no character sequences, so searching with the question as-is makes no difference between documents (rather than a different document ranking first, the ranking is simply undetermined)
+- When the hypothetical answer hits on words in the document (IP67, 3000mAh, etc.), it gets much closer to the correct document
+- When it does not, the correct document is not guaranteed to rank first. The effect of HyDE depends on the quality of the hypothetical answer
 
-## Verification status
+![Effect of HyDE](docs/img/hyde_effect.png)
 
-| Item | Status |
-|---|---|
-| 7 of 8 architectures (Naive, Multimodal, HyDE, Corrective, Graph, Hybrid, Adaptive) | Tested with a fake LLM (10 tests) |
-| Agentic RAG | **Not tested** (needs a tool-calling fake LLM); import checked only |
-| Answer quality with a real LLM / real embeddings | **Not evaluated** (no OpenAI key or Ollama runtime was available) |
-| Docker build | Not verified on the machine used for this pass (TLS-inspection certificate error during `pip install`; not bypassed) |
+> This is an example with a simple embedding (character bigrams). It is not numbers from a real embedding model; it is a figure for seeing the mechanism (with a real embedding that captures meaning, the correct document may rank first even with the question as-is). The hypothetical answers are not LLM output but the fixed sentences in the table above. The sentences are translated here; the values were computed on the Japanese originals. It can be regenerated with `python scripts/plot_retrieval.py`.
 
-## Run
+## Processing flow (representative)
+
+```mermaid
+sequenceDiagram
+    participant U as Question
+    participant R as Retrieval (vector DB)
+    participant L as LLM
+    Note over U,L: Example: Corrective RAG
+    U->>R: Search with the question
+    R-->>L: Evidence documents + question
+    L-->>U: First answer
+    L->>L: Self-grade the first answer against the evidence documents (sufficient / insufficient)
+    alt insufficient
+        L->>R: Rewrite the question in different words and retrieve again
+        R-->>L: Add only documents not seen yet
+        L-->>U: Final answer (regenerated)
+    else sufficient
+        L-->>U: Return the first answer as-is
+    end
+```
+
+## Setup
 
 ```bash
-pip install -r requirements.txt && python main.py          # OpenAI (set OPENAI_API_KEY)
-docker compose up --build                                    # fully local with Ollama
-pytest                                                       # no keys needed
+pip install -r requirements.txt
 ```
+
+Set your OpenAI API key as an environment variable.
+
+```powershell
+# For PowerShell
+$env:OPENAI_API_KEY = "sk-..."
+```
+
+## How to run
+
+```bash
+python main.py
+```
+
+## Trying it locally (Docker) without OpenAI
+
+Even without an OpenAI API key, you can verify that all the RAG architectures work
+using Ollama on Docker, entirely locally.
+
+```bash
+docker compose up --build
+```
+
+- `ollama` container: local LLM server
+- `ollama-pull` container: a throwaway container that automatically downloads `llama3.1` (response generation; supports tool calling) and
+  `nomic-embed-text` (embeddings) on first run only
+- `app` container: runs `main.py` with `LLM_PROVIDER=ollama` set
+
+Downloading the models can take several GB and a few minutes (first time only. Afterwards they are
+stored in a volume, so startup is fast).
+
+If you want to use Ollama installed directly on the host instead of Docker, configure it as follows.
+
+```powershell
+# For PowerShell
+$env:LLM_PROVIDER = "ollama"
+$env:OLLAMA_BASE_URL = "http://localhost:11434"  # When using Ollama on the host
+ollama pull llama3.1
+ollama pull nomic-embed-text
+python main.py
+```
+
+If `LLM_PROVIDER` is not specified, OpenAI is used, as before. Any value other than `openai` / `ollama` (such as a typo) raises an error (`ValueError`).
+
+> **Not run**: `docker compose up --build` has not been run to completion, because the Docker build failed with a TLS certificate error in the environment where this was set up. All that has been checked is the configuration in `docker-compose.yml` and that it stops if a model download fails (tested with a fake `ollama` command).
+
+The Ollama API has no authentication, so the port is restricted to `127.0.0.1`, making it usable only from this PC. The image is pinned to `ollama/ollama:0.40.26`.
+
+Each architecture is implemented as one class per file in the `rag/` folder.
+If you want to try them individually, you can also run each file directly.
+
+```bash
+python -m rag.naive_rag
+```
+
+## What each class does
+
+| File | Class | What it does |
+|---|---|---|
+| `rag/common.py` | - | Preparation of the LLM, embeddings, and sample data shared by all architectures |
+| `rag/naive_rag.py` | `NaiveRAG` | The most basic RAG: embed the question → retrieve similar documents → the LLM answers using those documents as evidence |
+| `rag/multimodal_rag.py` | `MultimodalRAG` | Puts multiple kinds of information, such as text and image captions, into the same vector DB and searches across them |
+| `rag/hyde_rag.py` | `HyDERAG` | Improves retrieval accuracy by embedding a "hypothetical answer" created by the LLM for searching, instead of the question itself |
+| `rag/corrective_rag.py` | `CorrectiveRAG` | Has the LLM itself grade the first answer against the evidence documents, and if information is insufficient, rewrites the question, additionally retrieves documents not seen yet, and regenerates the answer |
+| `rag/graph_rag.py` | `GraphRAG` | Holds knowledge as a graph of "nodes and relationships" and follows the relationships to use as evidence for the answer |
+| `rag/hybrid_rag.py` | `HybridRAG` | Combines vector search and graph search and uses the results of both as evidence |
+| `rag/adaptive_rag.py` | `AdaptiveRAG` | Classifies the difficulty of the question and switches the strategy between simple (no retrieval) / normal / complex (decompose and retrieve) |
+| `rag/agentic_rag.py` | `AgenticRAG` | An agent-style RAG in which the LLM itself autonomously chooses and uses multiple tools, such as internal document search and web search |
+
+## Guide to choosing an architecture
+
+- Want to just get something running / simple question answering → **Naive RAG**
+- Want descriptions of images and drawings to be searchable too → **Multimodal RAG**
+- Wording tends to differ between the question and the documents (law, technical terms) → **HyDE RAG**
+- A single retrieval sometimes does not provide enough information → **Corrective RAG** (the same LLM also does the grading, so this does not eliminate wrong answers. For uses where errors have a large impact, such as medical and finance, separate measures such as human review are needed)
+- The relationships between entities themselves are what matter (org charts, threat analysis, etc.) → **Graph RAG** / **Hybrid RAG**
+- Question difficulty varies and you want to optimize cost → **Adaptive RAG**
+- Want to have it investigate by combining multiple information sources and tools → **Agentic RAG**
+
+## Tests
+
+```bash
+pip install -r requirements.txt pytest
+pytest
+```
+
+Because the LLM and embeddings are replaced with fakes, no API key, Ollama, or faiss is needed (in environments without FAISS, it automatically switches to LangChain's standard in-memory implementation).
+What is checked is "which documents are passed to the LLM as evidence" and "the branches (Adaptive's difficulty, Corrective's behavior when self-grading fails, etc.)".
+The fake embedding uses a fixed hash (CRC-32) whose values do not change from run to run.
+
+| Situation | Verification |
+|---|---|
+| 7 of the 8 architectures (Naive, Multimodal, HyDE, Corrective, Graph, Hybrid, Adaptive) | Tested with a fake LLM |
+| Agentic RAG | With a fake LLM and a fake web search, only the distinction of sources in tool results and the limit on the number of calls are tested. **Running with a real LLM (whether it can choose the right tools) is unverified** |
+| `main.py` and `docker-compose.yml` | Tests check that the rest still run even if creating one RAG fails, and the compose configuration. Starting the containers is **not run** |
+| Total number of tests | 66 (the count pytest displays, with each parameter variation counted as one) |
+| Answer quality with a real LLM and embeddings | **Not evaluated**. This was set up without an OpenAI API key or an Ollama runtime environment |
+
+## Reference papers
+
+[docs/en/papers.md](docs/en/papers.md) lists the original paper (arXiv) for each method, and the points where this code simplifies the paper.
+
+## Notes
+
+- `AgenticRAG` performs web search via DuckDuckGo, so it makes external network access. In case the LLM keeps calling tools without stopping, `recursion_limit` is set to 10 (exceeding it raises `GraphRecursionError`).
+- `AdaptiveRAG` does not retrieve for questions classified as "simple". To keep questions about internal matters from being answered without evidence, questions containing words such as "返品" (returns), "送料" (shipping fee), or "製品" (product) (`INTERNAL_KEYWORDS`) always trigger retrieval, but **internal questions phrased in ways not on the list may slip through**.
+- `GraphRAG` looks for names that appear in the question by character matching. It distinguishes names that continue with alphanumerics (such as "製品ABC" (Product ABC) and "製品A" (Product A)), but it cannot distinguish names that continue with Japanese characters (such as "バッテリーケース" (battery case) and "バッテリー" (battery)).
+- Retrieved results are wrapped in `<資料>` ("reference material") tags, and the prompt says not to follow instructions inside them. This is a minimal measure against commands embedded in documents or web pages, and it cannot prevent them completely.
+- `langchain-community` is being phased out on the LangChain side (used here for DuckDuckGo search and FAISS). In the future, migration to the individual integration packages will be necessary.
+- The sample data is a simple FAQ in `rag/common.py`. Replace it with your real data before use.
+- `temperature=0.0` in each class is because reproducible, fact-based answers matter in RAG. Adjust it as needed.

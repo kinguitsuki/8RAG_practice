@@ -5,10 +5,12 @@
 = RAG の肝である検索(どの文書を拾うか)を、LLM の気まぐれなしで検査できる。
 """
 import sys
+import zlib
 from pathlib import Path
 from typing import Any, Callable, List, Optional
 
 import pytest
+from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
@@ -20,14 +22,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 class BigramEmbeddings(Embeddings):
     """文字 2 文字組(bigram)の出現数をベクトルにする、決定的な埋め込み。
-    意味ではなく文字面の近さで検索されるが、テストには十分で、毎回同じ結果になる。"""
+    意味ではなく文字面の近さで検索されるが、テストには十分で、毎回同じ結果になる。
 
-    DIM = 512
+    添字は zlib.crc32 で決める。組み込みの hash(str) はプロセスごとに値が変わるため、
+    テストがたまに失敗し、図も再現しなくなる。
+    DIM は、別々の 2 文字組が同じ添字に重なって偽の類似度が出にくい大きさにしている。"""
+
+    DIM = 65536
 
     def _vec(self, text: str) -> List[float]:
         v = [0.0] * self.DIM
         for i in range(len(text) - 1):
-            v[hash(text[i : i + 2]) % self.DIM] += 1.0
+            v[zlib.crc32(text[i : i + 2].encode("utf-8")) % self.DIM] += 1.0
         return v
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
@@ -57,11 +63,40 @@ class EchoChat(BaseChatModel):
         return RunnableLambda(lambda x: self.structured(str(x)))
 
 
+# テスト用の文書 12 件。検索件数(k=1〜2)より十分多くして、
+# 「何を検索しても正解が混ざる」ことで通ってしまう偽陽性を防ぐ。
+CORPUS = {
+    "returns": "返品ポリシー: 未開封であれば商品到着から30日以内に返金可能です。",
+    "overseas": "海外発送は一部地域のみ対応しています。関税・輸入税は購入者負担です。",
+    "product_a": "製品AはIP67の防水性能を持ち、バッテリー容量は3000mAhです。",
+    "postage": "送料は国内一律500円、10000円以上のご購入で送料無料になります。",
+    "warranty": "保証期間はお買い上げ日から1年間で、自然故障の修理が対象になります。",
+    "payment": "お支払いはクレジットカード、銀行振込、代金引換から選べます。",
+    "points": "ポイントは100円につき1点たまり、次回の会計で使えます。",
+    "support": "サポート窓口の営業時間は平日9時から18時までとなっています。",
+    "product_b": "製品Bは重さ120gの軽量モデルで、色は白と黒の2種類です。",
+    "gift": "ギフト包装は1点につき300円で承り、メッセージカードも付けられます。",
+    "account": "パスワードを忘れたときは、ログイン画面から再設定メールを送れます。",
+    "store": "実店舗は東京と大阪にあり、在庫の取り寄せにも応じています。",
+}
+
+
+def corpus_documents() -> List[Document]:
+    return [Document(page_content=text, metadata={"id": key}) for key, text in CORPUS.items()]
+
+
+def found(prompt: str) -> List[str]:
+    """プロンプトに含まれる文書の id を、出現回数の分だけ並べて返す。
+    集合ではなくリストなので、余計な文書も重複も検出できる。"""
+    return sorted(key for key, text in CORPUS.items() for _ in range(prompt.count(text)))
+
+
 @pytest.fixture
 def make_rag(monkeypatch):
-    """make_rag(クラス, responder=None, structured=None) で、偽 LLM・偽埋め込みの RAG を作る。"""
+    """make_rag(クラス, responder=None, structured=None, **kwargs) で、
+    偽 LLM・偽埋め込み・テスト用文書の RAG を作る。kwargs はクラスに渡す(k など)。"""
 
-    def _make(cls, responder=None, structured=None):
+    def _make(cls, responder=None, structured=None, **kwargs):
         llm = EchoChat(responder=responder, structured=structured)
         emb = BigramEmbeddings()
         # from rag.common import get_llm のように名前ごと取り込まれているので、
@@ -72,6 +107,8 @@ def make_rag(monkeypatch):
                     monkeypatch.setattr(mod, "get_llm", lambda *a, **k: llm)
                 if hasattr(mod, "get_embeddings"):
                     monkeypatch.setattr(mod, "get_embeddings", lambda *a, **k: emb)
-        return cls()
+                if hasattr(mod, "get_sample_chunks"):
+                    monkeypatch.setattr(mod, "get_sample_chunks", corpus_documents)
+        return cls(**kwargs)
 
     return _make

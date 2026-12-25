@@ -19,7 +19,14 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
+from rag.common import (
+    CONTEXT_RULE,
+    build_vectorstore,
+    get_embeddings,
+    get_llm,
+    get_sample_chunks,
+    wrap_context,
+)
 
 
 class NaiveRAG:
@@ -28,7 +35,7 @@ class NaiveRAG:
     「検索してからLLMに渡す」という、RAGの最小構成を理解するためのクラスです。
     """
 
-    def __init__(self) -> None:
+    def __init__(self, k: int = 3) -> None:
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
@@ -39,11 +46,12 @@ class NaiveRAG:
 
         # k=3: 上位3件の関連文書を取得する設定。多すぎるとノイズが増え、
         # 少なすぎると必要な情報が欠落するため、まずは3件程度から調整するのが一般的。
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": 3})
+        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
 
         self.prompt = ChatPromptTemplate.from_template(
             "以下のコンテキストのみを参考に、質問に日本語で回答してください。\n"
-            "コンテキストに答えがない場合は「情報がありません」と答えてください。\n\n"
+            "コンテキストに答えがない場合は「情報がありません」と答えてください。\n"
+            f"{CONTEXT_RULE}\n\n"
             "コンテキスト:\n{context}\n\n"
             "質問: {question}"
         )
@@ -56,7 +64,7 @@ class NaiveRAG:
         docs = self.retriever.invoke(question)
 
         # 2. 検索結果を1つのテキストにまとめる（コンテキストとして使う）
-        context = "\n".join(doc.page_content for doc in docs)
+        context = wrap_context("\n".join(doc.page_content for doc in docs))
 
         # 3. プロンプトを組み立ててLLMに渡し、回答を生成する
         chain = self.prompt | self.llm | StrOutputParser()
