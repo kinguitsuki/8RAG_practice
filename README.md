@@ -1,5 +1,7 @@
 # 8種類のRAGアーキテクチャ実装
 
+> English summary: [README.en.md](README.en.md)
+
 代表的な 8 種類の RAG(Retrieval-Augmented Generation)を、**同じデータ・同じ質問で比べられる**ように、
 1 ファイル 1 クラスで実装した学習用プロジェクトです。OpenAI でも、ローカルの Ollama(Docker)でも動きます。
 
