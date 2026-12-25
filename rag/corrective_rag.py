@@ -21,12 +21,11 @@
 import logging
 from typing import Literal
 
-from langchain_community.vectorstores import Chroma
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from pydantic import BaseModel, Field
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks
+from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +54,7 @@ class CorrectiveRAG:
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
-        self.vectorstore = Chroma.from_documents(chunks, self.embeddings)
+        self.vectorstore = build_vectorstore(chunks, self.embeddings)
         self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": 3})
 
         self.answer_prompt = ChatPromptTemplate.from_template(

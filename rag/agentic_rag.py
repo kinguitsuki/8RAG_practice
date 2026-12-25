@@ -23,13 +23,11 @@
     実行環境やレート制限に注意してください。
 """
 
-from langchain_community.vectorstores import FAISS
 from langchain_community.tools import DuckDuckGoSearchRun
-from langchain.agents import create_tool_calling_agent, AgentExecutor
-from langchain_core.prompts import ChatPromptTemplate
+from langchain.agents import create_agent
 from langchain_core.tools import tool
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks
+from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
 
 
 class AgenticRAG:
@@ -42,7 +40,7 @@ class AgenticRAG:
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
-        self.vectorstore = FAISS.from_documents(chunks, self.embeddings)
+        self.vectorstore = build_vectorstore(chunks, self.embeddings)
         self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": 3})
 
         # @tool デコレータでPython関数をそのままLLMが呼び出せる「ツール」に変換する。
@@ -59,31 +57,29 @@ class AgenticRAG:
 
         self.tools = [search_internal_docs, web_search]
 
-        # エージェント用のプロンプト。
-        # agent_scratchpad は、エージェントがこれまでに行ったツール呼び出しの
-        # 履歴を保持するための必須プレースホルダー。
-        self.prompt = ChatPromptTemplate.from_messages(
-            [
-                (
-                    "system",
-                    "あなたは有能なリサーチアシスタントです。"
-                    "必要に応じてツールを使い分けて、日本語で回答してください。"
-                    "社内規定に関する質問はsearch_internal_docsを、"
-                    "一般的・最新の情報はWeb検索ツールを優先してください。",
-                ),
-                ("human", "{input}"),
-                ("placeholder", "{agent_scratchpad}"),
-            ]
+        # LangChain 1.x では create_agent がツール呼び出しのループ(考える→ツールを呼ぶ→
+        # 結果を見る→…→最終回答)を丸ごと作る。旧 AgentExecutor の後継。
+        # system_prompt は、どのツールをいつ使うかの方針を LLM に伝える。
+        self.agent = create_agent(
+            self.llm,
+            self.tools,
+            system_prompt=(
+                "あなたは有能なリサーチアシスタントです。"
+                "必要に応じてツールを使い分けて、日本語で回答してください。"
+                "社内規定に関する質問はsearch_internal_docsを、"
+                "一般的・最新の情報はWeb検索ツールを優先してください。"
+            ),
         )
 
-        agent = create_tool_calling_agent(self.llm, self.tools, self.prompt)
-        # verbose=True にすると、エージェントがどのツールをどんな引数で
-        # 呼び出したかがコンソールに表示され、動作の可視化・デバッグに役立つ。
-        self.executor = AgentExecutor(agent=agent, tools=self.tools, verbose=True)
-
-    def run(self, question: str) -> str:
-        result = self.executor.invoke({"input": question})
-        return result["output"]
+    def run(self, question: str, verbose: bool = True) -> str:
+        result = self.agent.invoke({"messages": [("human", question)]})
+        messages = result["messages"]
+        if verbose:
+            # どのツールをどんな引数で呼んだかを表示する(動作の可視化・デバッグ用)
+            for m in messages:
+                for call in getattr(m, "tool_calls", None) or []:
+                    print(f"  [tool] {call['name']}({call['args']})")
+        return messages[-1].content
 
 
 if __name__ == "__main__":

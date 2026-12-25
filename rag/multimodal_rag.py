@@ -19,12 +19,11 @@
     製造業のトラブルシューティング（写真の説明＋マニュアル＋FAQを横断検索する）。
 """
 
-from langchain_community.vectorstores import Chroma
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain.docstore.document import Document
+from langchain_core.documents import Document
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks
+from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
 
 
 class MultimodalRAG:
@@ -49,7 +48,7 @@ class MultimodalRAG:
         # 通常のテキストチャンクと画像キャプションを1つのコレクションにまとめる。
         # こうすることで「テキストの根拠」と「画像の根拠」を区別せず横断検索できる。
         all_chunks = get_sample_chunks() + image_captions
-        self.vectorstore = Chroma.from_documents(all_chunks, self.embeddings)
+        self.vectorstore = build_vectorstore(all_chunks, self.embeddings)
         self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": 4})
 
         self.prompt = ChatPromptTemplate.from_template(

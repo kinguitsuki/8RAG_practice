@@ -4,7 +4,7 @@
 
 【概要】
     もっともシンプルなRAG。ユーザーの質問をベクトル化し、
-    ベクトルDB（ここではFAISS）から類似度の高い文書を検索し、
+    ベクトルDB（ここではFAISS。無ければ標準のインメモリ実装）から類似度の高い文書を検索し、
     その文書をコンテキストとしてLLMに渡して回答を生成します。
 
 【処理の流れ】
@@ -16,11 +16,10 @@
     社内FAQボットなど、質問と回答がシンプルに1対1で対応するケース。
 """
 
-from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks
+from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
 
 
 class NaiveRAG:
@@ -36,7 +35,7 @@ class NaiveRAG:
         # チャンク化したドキュメントをベクトルDB(FAISS)に登録する。
         # FAISSはインメモリで動くので、デモや小規模用途に向いている。
         chunks = get_sample_chunks()
-        self.vectorstore = FAISS.from_documents(chunks, self.embeddings)
+        self.vectorstore = build_vectorstore(chunks, self.embeddings)
 
         # k=3: 上位3件の関連文書を取得する設定。多すぎるとノイズが増え、
         # 少なすぎると必要な情報が欠落するため、まずは3件程度から調整するのが一般的。

@@ -16,8 +16,8 @@
 
 import os
 
-from langchain.docstore.document import Document
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # デフォルトのOllamaモデル。
 # llama3.1 はツール呼び出し(tool calling)に対応しているため、AgenticRAGでも動作する。
@@ -108,3 +108,21 @@ def get_sample_chunks() -> list[Document]:
     """
     splitter = RecursiveCharacterTextSplitter(chunk_size=300, chunk_overlap=30)
     return splitter.split_documents(get_sample_documents())
+
+
+def build_vectorstore(documents: list[Document], embeddings):
+    """
+    ベクトルストアを作ります。通常は FAISS を使い、FAISS が入っていない環境
+    (ライブラリ未導入・読み込み不可)では、LangChain 標準のインメモリ実装に自動で切り替えます。
+
+    どちらも `as_retriever()` と `similarity_search_by_vector()` が同じように使えるので、
+    各 RAG のコードはストアの種類を意識しなくて済みます。
+    """
+    try:
+        from langchain_community.vectorstores import FAISS
+
+        return FAISS.from_documents(documents, embeddings)
+    except ImportError:
+        from langchain_core.vectorstores import InMemoryVectorStore
+
+        return InMemoryVectorStore.from_documents(documents, embeddings)

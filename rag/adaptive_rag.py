@@ -20,11 +20,10 @@
     複雑な質問（複数条件の比較）まで幅広く扱うケース。
 """
 
-from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks
+from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
 
 
 class AdaptiveRAG:
@@ -42,7 +41,7 @@ class AdaptiveRAG:
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
-        self.vectorstore = FAISS.from_documents(chunks, self.embeddings)
+        self.vectorstore = build_vectorstore(chunks, self.embeddings)
         self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": 3})
 
         self.classify_prompt = ChatPromptTemplate.from_template(

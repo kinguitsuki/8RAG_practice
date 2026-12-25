@@ -1,8 +1,11 @@
-langchain>=0.3.0
-langchain-openai>=0.2.0
-langchain-ollama>=0.2.0
-langchain-community>=0.3.0
-faiss-cpu>=1.8.0
-chromadb>=0.5.0
-duckduckgo-search>=6.0.0
+# LangChain 1.x 系を前提にしています(0.3 系の API は使っていません)。
+langchain>=1.0,<2
+langchain-core>=1.0,<2
+langchain-text-splitters>=1.0,<2
+langchain-community>=0.4
+langchain-openai>=1.0
+langchain-ollama>=1.0
+ddgs>=9.0
 networkx>=3.3
+# 任意: ベクトル検索を FAISS で行う(無くても標準のインメモリ実装で動く)
+# faiss-cpu>=1.8.0

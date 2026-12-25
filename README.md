@@ -1,7 +1,56 @@
-# 8種類のRAGアーキテクチャ実装サンプル
+# 8種類のRAGアーキテクチャ実装
 
-このプロジェクトは、代表的な8種類のRAG（Retrieval-Augmented Generation）
-アーキテクチャを、初心者にもわかるようにコメント・docstring付きで実装したものです。
+代表的な 8 種類の RAG(Retrieval-Augmented Generation)を、**同じデータ・同じ質問で比べられる**ように、
+1 ファイル 1 クラスで実装した学習用プロジェクトです。OpenAI でも、ローカルの Ollama(Docker)でも動きます。
+
+```mermaid
+flowchart LR
+    Q[質問] --> N["01 Naive<br/>検索→生成"]
+    Q --> H["03 HyDE<br/>仮回答で検索"]
+    Q --> C["04 Corrective<br/>自己採点→追加検索"]
+    Q --> G["05 Graph<br/>関係をたどる"]
+    Q --> Y["06 Hybrid<br/>ベクトル+グラフ"]
+    Q --> A["07 Adaptive<br/>難易度で切替"]
+    Q --> T["08 Agentic<br/>ツールを自律選択"]
+    Q --> M["02 Multimodal<br/>画像キャプションも検索"]
+```
+
+## 特徴
+
+- **検索の違いをテストで確かめている。** LLM を「プロンプトをそのまま返す偽物」に差し替えて、どの文書が根拠として渡ったかを検査します。API キーも Ollama も不要で、`pytest` が数秒で終わります(後述)
+- **論文との対応を明示。** 各手法の元論文と、このコードが何を簡略化しているかを [docs/papers.md](docs/papers.md) に書きました
+- **図で見る。** 検索の違いを [docs/img/](docs/img/) と下の図で示します
+- **LangChain 1.x に対応。** 旧 API(`AgentExecutor` など)は使っていません
+
+## 図: HyDE が効く理由
+
+質問が短く、文書と語が重ならないとき(例: 「あの端末は水に強い？」と「IP67の防水性能」)、質問をそのまま検索すると別の文書が上位になります。
+HyDE は LLM に「仮の回答」を作らせ、その埋め込みで検索します。
+
+![HyDE の効果](docs/img/hyde_effect.png)
+
+> 簡易な埋め込み(文字 2 文字組)での例です。本物の埋め込みモデルの数値ではなく、仕組みを見るための図です。仮回答は固定の文を使っています。`python scripts/plot_retrieval.py` で再生成できます。
+
+## 処理の流れ(代表)
+
+```mermaid
+sequenceDiagram
+    participant U as 質問
+    participant R as 検索(ベクトルDB)
+    participant L as LLM
+    Note over U,L: Corrective RAG の例
+    U->>R: 質問で検索
+    R-->>L: 根拠の文書 + 質問
+    L-->>U: 一次回答
+    L->>L: 一次回答を自己採点(十分/不足)
+    alt 不足
+        U->>R: 質問に「詳細」を足して追加検索
+        R-->>L: 追加の根拠
+        L-->>U: 最終回答(再生成)
+    else 十分
+        L-->>U: 一次回答をそのまま返す
+    end
+```
 
 ## セットアップ
 
@@ -83,8 +132,29 @@ python -m rag.naive_rag
 - 質問の難易度にばらつきがあり、コストを最適化したい → **Adaptive RAG**
 - 複数の情報源・ツールを組み合わせて調査させたい → **Agentic RAG**
 
+## テスト
+
+```bash
+pip install -r requirements.txt pytest
+pytest
+```
+
+LLM と埋め込みを偽物に差し替えるので、API キー・Ollama・faiss は要りません(FAISS が無い環境では、LangChain 標準のインメモリ実装に自動で切り替わります)。
+確かめているのは「どの文書が根拠として LLM に渡るか」と「分岐(Adaptive の難易度、Corrective の自己採点の失敗時など)」です。
+
+| 状況 | 確認 |
+|---|---|
+| 8 種類のうち 7 種類(Naive・Multimodal・HyDE・Corrective・Graph・Hybrid・Adaptive) | 偽 LLM でのテストあり(10 件) |
+| Agentic RAG | **テスト無し**(ツール呼び出し対応の偽 LLM が要るため)。import の確認のみ |
+| 本物の LLM・埋め込みでの回答品質 | **未評価**。OpenAI の API キーも Ollama の実行環境も無い状態で整備したため |
+
+## 参考論文
+
+[docs/papers.md](docs/papers.md) に、各手法の元論文(arXiv)と、このコードが論文から簡略化している点を一覧にしています。
+
 ## 注意事項
 
 - `AgenticRAG` はDuckDuckGoでのWeb検索を行うため、外部ネットワークアクセスが発生します。
+- `langchain-community` は LangChain 側で段階的に廃止予定です(DuckDuckGo 検索・FAISS で使用)。将来は個別の統合パッケージへの移行が必要になります。
 - サンプルデータは `rag/common.py` にある簡易的なFAQです。実データに差し替えて利用してください。
 - 各クラスの `temperature=0.0` は、RAGでは再現性のある事実ベースの回答が重要なためです。必要に応じて調整してください。

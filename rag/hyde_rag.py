@@ -19,11 +19,10 @@
     （曖昧な法務用語を含む検索など）。
 """
 
-from langchain_community.vectorstores import FAISS
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
-from rag.common import get_llm, get_embeddings, get_sample_chunks
+from rag.common import get_llm, get_embeddings, get_sample_chunks, build_vectorstore
 
 
 class HyDERAG:
@@ -36,7 +35,7 @@ class HyDERAG:
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
-        self.vectorstore = FAISS.from_documents(chunks, self.embeddings)
+        self.vectorstore = build_vectorstore(chunks, self.embeddings)
 
         # 仮の回答を生成するためのプロンプト。
         # 「簡潔に」と指示するのは、長すぎる仮回答はベクトルがぼやけて
