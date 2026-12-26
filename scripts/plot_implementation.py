@@ -383,6 +383,39 @@ def plot_chunking(data, t):
         f"Effect of chunking ({chunk['manual_chars']} characters, 12 documents joined)"), 0.04)
 
 
+def plot_min_score(data, t):
+    rows, total = data["min_score"]["sweep"], data["min_score"]["questions"]
+    x = range(len(rows))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.7))
+    fig.subplots_adjust(left=0.045, right=0.985, top=0.77, bottom=0.2, wspace=0.12)
+    groups = (
+        ("same_words", t("文書と同じ言葉の質問", "Same words as the document"), BLUE),
+        ("paraphrased", t("言い換えた質問", "Paraphrased question"), ORANGE),
+    )
+    panels = (
+        ("kept", t(f"正解の文書が渡った質問(全 {total} 問、多いほどよい)",
+                   f"Questions that got the right doc (of {total}; higher is better)"), "{:.0f}", total + 1.5),
+        ("unrelated", t("1 問あたりに渡った正解以外の文書(少ないほどよい)",
+                        "Other docs passed per question (lower is better)"), "{:.2f}", 3.2),
+    )
+    for ax, (key, title, fmt, top) in zip(axes, panels):
+        for offset, (group, _, color) in zip((-0.2, 0.2), groups):
+            values = [r[group][key] for r in rows]
+            bars = ax.bar([i + offset for i in x], values, 0.36, color=color)
+            ax.bar_label(bars, labels=[fmt.format(v) for v in values], padding=2, fontsize=9)
+        ax.set_title(title)
+        ax.set_ylim(0, top)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.set_xticks(x, [t("なし", "none") if r["min_score"] is None else r["min_score"] for r in rows])
+        ax.set_xlabel(t("min_score(コサイン類似度の下限。既定は「なし」)",
+                        "min_score (minimum cosine similarity; default: none)"), fontsize=9)
+    fig.legend(handles=[Patch(color=c, label=label) for _, label, c in groups], loc="upper right",
+               bbox_to_anchor=(0.99, 0.93), ncol=2, frameon=False, fontsize=9)
+    t.save(fig, "min_score", t(f"類似度の下限を設けると何が変わるか(k={data['min_score']['k']})",
+                               f"Effect of a minimum similarity (k={data['min_score']['k']})"), 0.05)
+
+
 HYDE_LABEL = {
     "question": ("質問そのもの", "The question itself"),
     "vague": ("仮回答: 文書に固有の語なし", "Hypothetical: no specific words"),
@@ -403,14 +436,17 @@ def plot_hyde(data, t):
         ax.scatter(gold, y, s=80, color=BLUE, edgecolor="white", lw=1.5, zorder=3)
         if abs(gold - other) < 0.05:
             text = t(f"正解 {gold:.3f} / 正解以外 {other:.3f}", f"right {gold:.3f} / other {other:.3f}")
-            text += t("(差がつかない)", " (no difference)") if row["top"] == "none" else t("(僅差で不正解が 1 位)", " (wrong doc ranks 1st)")
-            ax.text(max(gold, other) + 0.02, y, text, va="center", fontsize=9.5)
+            text += {
+                "none": t("(差がつかない)", " (no difference)"),
+                "product": t("(僅差で正解が 1 位)", " (right doc 1st, narrowly)"),
+            }.get(row["top"], t("(僅差で不正解が 1 位)", " (wrong doc ranks 1st)"))
+            ax.text(max(gold, other) + 0.012, y, text, va="center", fontsize=9.5)
         else:
-            ax.text(gold + 0.02, y, f"{gold:.3f}", va="center", fontsize=9.5)
-            ax.text(other - 0.02, y, f"{other:.3f}", va="center", ha="right", fontsize=9.5)
+            ax.text(gold + 0.012, y, f"{gold:.3f}", va="center", fontsize=9.5)
+            ax.text(other - 0.012, y, f"{other:.3f}", va="center", ha="right", fontsize=9.5)
     ax.set_yticks(range(len(rows)), [t(*HYDE_LABEL[r["key"]]) for r in rows])
     ax.set_ylim(len(rows) - 0.5, -0.5)
-    ax.set_xlim(-0.02, 0.88)
+    ax.set_xlim(-0.02, 0.5)
     ax.grid(axis="x", color=GRID)
     ax.tick_params(length=0)
     ax.set_xlabel(t("コサイン類似度(仮回答は LLM の出力ではなく固定の文)",
@@ -451,7 +487,7 @@ def main():
     for code in ("ja", "en"):
         t = Lang(code)
         for plot in (plot_flows, plot_branches, plot_calls, plot_evidence,
-                     plot_top_k, plot_chunking, plot_hyde, plot_recursion):
+                     plot_top_k, plot_min_score, plot_chunking, plot_hyde, plot_recursion):
             plot(data, t)
 
 

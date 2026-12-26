@@ -30,10 +30,12 @@ from pydantic import BaseModel, Field
 
 from rag.common import (
     CONTEXT_RULE,
+    build_retriever,
     build_vectorstore,
     get_embeddings,
     get_llm,
     get_sample_chunks,
+    search,
     wrap_context,
 )
 
@@ -59,14 +61,15 @@ class CorrectiveRAG:
     生成した回答を自己検証し、不十分なら追加検索で修正するRAGです。
     """
 
-    def __init__(self, k: int = 3) -> None:
+    def __init__(self, k: int = 3, min_score: float | None = None) -> None:
         self.k = k
+        self.min_score = min_score
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
         self.vectorstore = build_vectorstore(chunks, self.embeddings)
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
+        self.retriever = build_retriever(self.vectorstore, self.embeddings, k, min_score)
 
         self.answer_prompt = ChatPromptTemplate.from_template(
             "以下のコンテキストを参考に、質問に日本語で回答してください。\n"
@@ -107,7 +110,10 @@ class CorrectiveRAG:
 
         seen = {doc.page_content for doc in seen_docs}
         new_docs = []
-        for doc in self.vectorstore.similarity_search(query, k=self.k + len(seen_docs)):
+        candidates = search(
+            self.vectorstore, self.embeddings, query, self.k + len(seen_docs), self.min_score
+        )
+        for doc in candidates:
             if doc.page_content not in seen:
                 seen.add(doc.page_content)
                 new_docs.append(doc)

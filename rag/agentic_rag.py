@@ -28,6 +28,7 @@ from langchain.agents import create_agent
 from langchain_core.tools import tool
 
 from rag.common import (
+    build_retriever,
     build_vectorstore,
     get_embeddings,
     get_llm,
@@ -47,13 +48,13 @@ class AgenticRAG:
     # 超えると GraphRecursionError になる。
     RECURSION_LIMIT = 10
 
-    def __init__(self, k: int = 3) -> None:
+    def __init__(self, k: int = 3, min_score: float | None = None) -> None:
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
         self.vectorstore = build_vectorstore(chunks, self.embeddings)
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
+        self.retriever = build_retriever(self.vectorstore, self.embeddings, k, min_score)
 
         # @tool デコレータでPython関数をそのままLLMが呼び出せる「ツール」に変換する。
         # docstring(説明文)はLLMがツールを選ぶ判断材料になるため、明確に書くことが重要。

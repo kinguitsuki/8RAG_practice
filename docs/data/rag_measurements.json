@@ -349,12 +349,14 @@
   }
  },
  "sample_data": {
-  "chunks": 4,
-  "longest_document_chars": 35,
+  "documents": 6,
+  "shortest_document_chars": 332,
+  "longest_document_chars": 397,
+  "chunks": 12,
   "naive_retrieved": 3,
-  "multimodal_total": 5,
+  "multimodal_total": 13,
   "multimodal_retrieved": 4,
-  "corrective_after_extra_search": 4
+  "corrective_after_extra_search": 6
  },
  "top_k": {
   "questions": 12,
@@ -550,6 +552,103 @@
    }
   ]
  },
+ "min_score": {
+  "k": 3,
+  "questions": 12,
+  "sweep": [
+   {
+    "min_score": null,
+    "same_words": {
+     "kept": 12,
+     "unrelated": 2,
+     "empty": 0
+    },
+    "paraphrased": {
+     "kept": 5,
+     "unrelated": 2.58,
+     "empty": 0
+    }
+   },
+   {
+    "min_score": 0.05,
+    "same_words": {
+     "kept": 12,
+     "unrelated": 1.42,
+     "empty": 0
+    },
+    "paraphrased": {
+     "kept": 4,
+     "unrelated": 1.83,
+     "empty": 2
+    }
+   },
+   {
+    "min_score": 0.1,
+    "same_words": {
+     "kept": 12,
+     "unrelated": 0.67,
+     "empty": 0
+    },
+    "paraphrased": {
+     "kept": 4,
+     "unrelated": 0.33,
+     "empty": 7
+    }
+   },
+   {
+    "min_score": 0.15,
+    "same_words": {
+     "kept": 12,
+     "unrelated": 0.33,
+     "empty": 0
+    },
+    "paraphrased": {
+     "kept": 2,
+     "unrelated": 0.08,
+     "empty": 10
+    }
+   },
+   {
+    "min_score": 0.2,
+    "same_words": {
+     "kept": 11,
+     "unrelated": 0.08,
+     "empty": 1
+    },
+    "paraphrased": {
+     "kept": 0,
+     "unrelated": 0,
+     "empty": 12
+    }
+   },
+   {
+    "min_score": 0.3,
+    "same_words": {
+     "kept": 9,
+     "unrelated": 0.08,
+     "empty": 3
+    },
+    "paraphrased": {
+     "kept": 0,
+     "unrelated": 0,
+     "empty": 12
+    }
+   },
+   {
+    "min_score": 0.4,
+    "same_words": {
+     "kept": 6,
+     "unrelated": 0,
+     "empty": 6
+    },
+    "paraphrased": {
+     "kept": 0,
+     "unrelated": 0,
+     "empty": 12
+    }
+   }
+  ]
+ },
  "hyde": [
   {
    "key": "question",
@@ -561,29 +660,29 @@
   {
    "key": "vague",
    "text": "この製品は水に濡れても大丈夫な設計です。",
-   "gold": 0.115,
-   "best_other": 0.116,
-   "top": "shipping"
+   "gold": 0.161,
+   "best_other": 0.148,
+   "top": "product"
   },
   {
    "key": "one_word",
    "text": "この製品は防水性能を持ち、水に強い設計です。",
-   "gold": 0.364,
-   "best_other": 0.111,
+   "gold": 0.219,
+   "best_other": 0.141,
    "top": "product"
   },
   {
    "key": "two_words",
    "text": "この製品はIP67の防水性能を持ち、水に強い設計です。",
-   "gold": 0.523,
-   "best_other": 0.099,
+   "gold": 0.285,
+   "best_other": 0.127,
    "top": "product"
   },
   {
    "key": "specific",
    "text": "この製品はIP67の防水性能を持ち、水に強い設計です。バッテリーは3000mAhです。",
-   "gold": 0.77,
-   "best_other": 0.204,
+   "gold": 0.406,
+   "best_other": 0.192,
    "top": "product"
   }
  ],

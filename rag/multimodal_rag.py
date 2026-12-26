@@ -25,6 +25,7 @@ from langchain_core.documents import Document
 
 from rag.common import (
     CONTEXT_RULE,
+    build_retriever,
     build_vectorstore,
     get_embeddings,
     get_llm,
@@ -39,7 +40,7 @@ class MultimodalRAG:
     同じベクトル空間で横断検索するクラスです。
     """
 
-    def __init__(self, k: int = 4) -> None:
+    def __init__(self, k: int = 4, min_score: float | None = None) -> None:
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
@@ -56,7 +57,7 @@ class MultimodalRAG:
         # こうすることで「テキストの根拠」と「画像の根拠」を区別せず横断検索できる。
         all_chunks = get_sample_chunks() + image_captions
         self.vectorstore = build_vectorstore(all_chunks, self.embeddings)
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
+        self.retriever = build_retriever(self.vectorstore, self.embeddings, k, min_score)
 
         self.prompt = ChatPromptTemplate.from_template(
             "以下は、テキスト文書と画像の説明文（キャプション）が混在したコンテキストです。\n"

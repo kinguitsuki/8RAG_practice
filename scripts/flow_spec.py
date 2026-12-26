@@ -33,7 +33,7 @@ FLOWS = [
         "nodes": [
             (0, 0, "llm", "仮の回答を作る", "Hypothetical answer", "hyde_prompt | llm"),
             (1, 0, "code", "仮回答をベクトル化", "Embed that answer", "embed_query"),
-            (2, 0, "search", "そのベクトルで検索", "Search by that vector", "similarity_search_by_vector"),
+            (2, 0, "search", "そのベクトルで検索", "Search by that vector", "search_by_vector"),
             (3, 0, "code", "資料として囲む", "Wrap as evidence", "wrap_context"),
             (4, 0, "llm", "回答", "Answer", "answer_prompt | llm"),
         ],

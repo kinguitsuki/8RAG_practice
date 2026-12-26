@@ -28,6 +28,7 @@ from rag.common import (
     get_embeddings,
     get_llm,
     get_sample_chunks,
+    search_by_vector,
     wrap_context,
 )
 
@@ -37,8 +38,9 @@ class HyDERAG:
     「仮の回答」を経由して検索精度を上げるRAGアーキテクチャです。
     """
 
-    def __init__(self, k: int = 3) -> None:
+    def __init__(self, k: int = 3, min_score: float | None = None) -> None:
         self.k = k
+        self.min_score = min_score
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
@@ -68,7 +70,7 @@ class HyDERAG:
         # 2. 仮の回答をベクトル化し、そのベクトルに近い文書を検索する
         #    （質問文そのままではなく、仮回答の埋め込みで検索するのがHyDEの核心部分）
         query_vector = self.embeddings.embed_query(hypothetical_answer)
-        docs = self.vectorstore.similarity_search_by_vector(query_vector, k=self.k)
+        docs = search_by_vector(self.vectorstore, query_vector, self.k, self.min_score)
         context = wrap_context("\n".join(doc.page_content for doc in docs))
 
         # 3. 検索結果をもとに、最終回答を生成する

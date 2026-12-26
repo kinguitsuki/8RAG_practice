@@ -39,17 +39,17 @@ flowchart LR
 
 ## Figure: Why HyDE helps (and when it does not)
 
-HyDE has the LLM create a "hypothetical answer" and searches with its embedding. The figure below uses the question "Is that device water-resistant?" and compares how similar each search text is to the correct document (product).
+HyDE has the LLM create a "hypothetical answer" and searches with its embedding. The figure below uses the question "Is that device water-resistant?" and compares how similar each search text is to the correct document (product). It uses the 6 sample documents split into chunks of up to 300 characters, taking the closest chunk of each document.
 
 | Text used for the search | Similarity to the correct document (product) | Highest among the others | Rank 1 |
 |---|---|---|---|
-| The question itself | 0.000 | 0.000 | Undetermined (all 4 documents are 0) |
-| Hypothetical answer: "This product is designed to be fine even if it gets wet." | 0.115 | 0.116 | shipping (**wrong**, by a narrow margin) |
-| Hypothetical answer: "This product has IP67 waterproof performance and a water-resistant design. The battery is 3000mAh." | 0.770 | 0.204 | product (correct) |
+| The question itself | 0.000 | 0.000 | Undetermined (every chunk is 0) |
+| Hypothetical answer: "This product is designed to be fine even if it gets wet." | 0.161 | 0.148 | product (correct, but by a **narrow margin**) |
+| Hypothetical answer: "This product has IP67 waterproof performance and a water-resistant design. The battery is 3000mAh." | 0.406 | 0.192 | product (correct) |
 
 - The question and the documents share no character sequences, so searching with the question as-is makes no difference between documents (rather than a different document ranking first, the ranking is simply undetermined)
 - When the hypothetical answer hits on words in the document (IP67, 3000mAh, etc.), it gets much closer to the correct document
-- When it does not, the correct document is not guaranteed to rank first. The effect of HyDE depends on the quality of the hypothetical answer
+- When it does not, the correct document leads the others by only 0.013. The effect of HyDE depends on the quality of the hypothetical answer
 
 ![Effect of HyDE](docs/img/hyde_effect.png)
 
@@ -177,12 +177,26 @@ The fake embedding uses a fixed hash (CRC-32) whose values do not change from ru
 | Agentic RAG | With a fake LLM and a fake web search, only the distinction of sources in tool results and the limit on the number of calls are tested. **Running with a real LLM (whether it can choose the right tools) is unverified** |
 | `main.py` and `docker-compose.yml` | Tests check that the rest still run even if creating one RAG fails, and the compose configuration. Starting the containers is **not run** |
 | Figures and tables in the implementation summary | Tests check that the recorded values match the code's behaviour, and that the function names in the figures exist in the code |
-| Total number of tests | 87 (the count pytest displays, with each parameter variation counted as one) |
+| Total number of tests | 106 (the count pytest displays, with each parameter variation counted as one) |
+| Minimum similarity (`min_score`) | Tests check that unrelated documents are no longer passed in all 7 architectures that use vector search, and that the default behaves as before. The score conversion for FAISS is checked with a fake store that returns scores in the same form (**not run with FAISS itself**) |
 | Answer quality with a real LLM and embeddings | **Not evaluated**. This was set up without an OpenAI API key or an Ollama runtime environment |
 
 ## Reference papers
 
 [docs/en/papers.md](docs/en/papers.md) lists the original paper (arXiv) for each method, and the points where this code simplifies the paper.
+
+## Limitations and what is not verified
+
+**Not verified**
+
+- Answer quality, speed and cost with a real LLM and real embeddings. Every number here comes from a fake LLM and a character-bigram embedding
+- Running with FAISS itself, real web search, and starting with Docker
+
+**Remaining limitations**
+
+- The sample data is a fictional FAQ of 6 documents (332–397 characters each, 12 chunks). It shows how splitting and retrieval work, but it is too small to measure how hard retrieval is
+- By default there is **no** minimum similarity: unrelated documents are passed until there are k of them. With `NaiveRAG(k=3, min_score=0.3)`, for example, documents whose cosine similarity is below the minimum are dropped (this does not apply to Graph RAG, which uses no vector search). The right value depends on the embedding model, and too high a value drops correct documents too ([measurements](docs/en/implementation_summary.md#minimum-similarity-min_score)). The 0.3 only shows the syntax; it is not a recommendation
+- Finer limitations of each method are under ["Known limitations" in the implementation summary](docs/en/implementation_summary.md#7-known-limitations)
 
 ## Notes
 
@@ -191,5 +205,5 @@ The fake embedding uses a fixed hash (CRC-32) whose values do not change from ru
 - `GraphRAG` looks for names that appear in the question by character matching. It distinguishes names that continue with alphanumerics (such as "製品ABC" (Product ABC) and "製品A" (Product A)), but it cannot distinguish names that continue with Japanese characters (such as "バッテリーケース" (battery case) and "バッテリー" (battery)).
 - Retrieved results are wrapped in `<資料>` ("reference material") tags, and the prompt says not to follow instructions inside them. This is a minimal measure against commands embedded in documents or web pages, and it cannot prevent them completely.
 - `langchain-community` is being phased out on the LangChain side (used here for DuckDuckGo search and FAISS). In the future, migration to the individual integration packages will be necessary.
-- The sample data is a simple FAQ in `rag/common.py`. Replace it with your real data before use.
+- The sample data is the FAQ of a fictional online shop in `rag/common.py`. Replace it with your real data before use.
 - `temperature=0.0` in each class is because reproducible, fact-based answers matter in RAG. Adjust it as needed.

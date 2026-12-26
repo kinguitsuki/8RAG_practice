@@ -38,7 +38,7 @@ The entry point is always `run(question: str) -> str` (`AgenticRAG` also takes `
 |---|---|---|---|
 | 1. Naive | The question | k documents | `run` |
 | 2. Multimodal | The question | k items from documents and image captions | `run` |
-| 3. HyDE | A hypothetical answer written by the LLM | k documents | `run` (`similarity_search_by_vector`) |
+| 3. HyDE | A hypothetical answer written by the LLM | k documents | `run` (`search_by_vector`) |
 | 4. Corrective | The question, then a rewritten question if needed | k documents, up to 2k after the extra search | `run` `_search_more` |
 | 5. Graph | Names that appear in the question | Relations such as "製品A-3000mAh->バッテリー" (product A – 3000mAh → battery) | `search_facts` `_retrieve_facts` `_mentions` |
 | 6. Hybrid | The question + names in it | k documents + relations | `run` |
@@ -100,7 +100,8 @@ What this shows:
 | Parameter | Default | Where | Reason (from code comments) | Effect of changing it |
 |---|---|---|---|---|
 | `k` | 3 (4 for Multimodal) | Argument of each class (Graph has none) | Too many adds noise, too few loses information; start around 3 | Figure below |
-| `chunk_size` / `chunk_overlap` | 300 / 30 | `get_sample_chunks` | Balance between keeping context and fine-grained search | Figure below. **Has no effect on the current sample documents** |
+| `min_score` | None | Argument of each class (Graph has none) | Off by default because the right value depends on the embedding model | Figure below |
+| `chunk_size` / `chunk_overlap` | 300 / 30 | `get_sample_chunks` | Balance between keeping context and fine-grained search | Figure below. The 6 sample documents are split into 12 chunks |
 | `RECURSION_LIMIT` | 10 | `AgenticRAG` | Keeps cost and time from growing without bound | Figure below |
 | `INTERNAL_KEYWORDS` | 24 words | `AdaptiveRAG` | Keeps internal questions from being answered without evidence | More words means fewer questions skip the search |
 | `temperature` | 0.0 | `get_llm` | Reduces variation in the output | Not measured (a fake LLM shows no difference) |
@@ -115,6 +116,29 @@ What this shows:
 - Right: for the two-topic question, the needed documents are the top 2. Everything from rank 4 down has similarity 0, yet it is still passed to the LLM as k grows
 
 Ties are counted against the right document.
+
+### Minimum similarity (min_score)
+
+![Effect of a minimum similarity](../img/impl_min_score_en.png)
+
+When `min_score` is given, documents among the top k whose cosine similarity is below it are dropped. Measured with k=3 on the same 12 documents and 12 questions of each kind.
+"Right" is the number of questions that got the right document, "other" is the average number of other documents passed per question, and "empty" is the number of questions for which nothing was passed.
+
+| `min_score` | Same words: right | Same words: other | Paraphrased: right | Paraphrased: other | Paraphrased: empty |
+|---|---|---|---|---|---|
+| None | 12 | 2.00 | 5 | 2.58 | 0 |
+| 0.05 | 12 | 1.42 | 4 | 1.83 | 2 |
+| 0.1 | 12 | 0.67 | 4 | 0.33 | 7 |
+| 0.15 | 12 | 0.33 | 2 | 0.08 | 10 |
+| 0.2 | 11 | 0.08 | 0 | 0.00 | 12 |
+| 0.3 | 9 | 0.08 | 0 | 0.00 | 12 |
+| 0.4 | 6 | 0.00 | 0 | 0.00 | 12 |
+
+- For questions in the same words as the document, a minimum of up to 0.15 kept the right document for all 12 while cutting other documents from 2.00 to 0.33 per question
+- For paraphrased questions, 0.15 cut the right documents from 5 to 2, and at 0.2 nothing was passed at all. **A minimum alone cannot tell an unrelated document from a right one in different words**
+- These values are for a character-bigram embedding and do not carry over to a real embedding model. The value has to be measured with the model and documents in use
+
+When every document is dropped, the evidence section tells the LLM "(該当する資料はありません)" (no matching material).
 
 ### Chunking
 
@@ -138,15 +162,15 @@ This was measured with LangGraph 1.3.6; how steps are counted may change between
 
 ![Comparison of similarity in HyDE](../img/impl_hyde_en.png)
 
-The question is "あの端末は水に強い？" (Is that device water-resistant?) and the right document is the one on product A (among the 4 sample documents). The sentences are translated here; the values were computed on the Japanese originals.
+The question is "あの端末は水に強い？" (Is that device water-resistant?) and the right document is the one on product A (among the 12 chunks of the 6 sample documents; each value is for the closest chunk). The sentences are translated here; the values were computed on the Japanese originals.
 
 | Text used for the search | Right document | Highest among the others | Rank 1 |
 |---|---|---|---|
 | The question itself | 0.000 | 0.000 | Undetermined |
-| This product is designed to be fine even if it gets wet. | 0.115 | 0.116 | Wrong |
-| This product has waterproof performance and a water-resistant design. | 0.364 | 0.111 | Right |
-| This product has IP67 waterproof performance and a water-resistant design. | 0.523 | 0.099 | Right |
-| The sentence above + The battery is 3000mAh. | 0.770 | 0.204 | Right |
+| This product is designed to be fine even if it gets wet. | 0.161 | 0.148 | Right (narrowly) |
+| This product has waterproof performance and a water-resistant design. | 0.219 | 0.141 | Right |
+| This product has IP67 waterproof performance and a water-resistant design. | 0.285 | 0.127 | Right |
+| The sentence above + The battery is 3000mAh. | 0.406 | 0.192 | Right |
 
 Rows 1, 2 and 5 are the same sentences and values as the [table in the README](../../README.en.md). The hypothetical answers are fixed sentences, not LLM output.
 
@@ -167,12 +191,13 @@ Rows 1, 2 and 5 are the same sentences and values as the [table in the README](.
 Only what was confirmed by reading and running the code.
 
 **Data and parameters**
-- The longest sample document is 35 characters, so `chunk_size=300` never splits anything. Trying out chunking needs longer documents
-- There are 4 sample documents and k is 3, so in `main.py` any question passes 3 of the 4. After Corrective's extra search, it is all 4. Seeing differences in retrieval needs more documents
+- The 6 sample documents (332–397 characters) are split into 12 chunks at `chunk_size=300`. In `main.py`, k=3 passes 3 of the 12, and 6 after Corrective's extra search. This is still too small to measure how hard retrieval is, or its quality
+- Chunks after the first may not contain the document title or product name, which makes them harder to find when asking by product name
 - The splitter uses LangChain's default separators (blank line, newline, space), which do not include "。". Long Japanese text without newlines is cut mid-sentence
 
 **Retrieval**
-- There is no minimum similarity. Unrelated documents are passed until there are k of them
+- By default there is no minimum similarity. Unrelated documents are passed until there are k of them. `min_score` sets one, but the right value has to be measured for each embedding model
+- With FAISS, `min_score` works only for embeddings of length 1 (L2 distance is converted to cosine similarity; an error is raised if the question vector is not of length 1)
 - By LangChain's default, FAISS ranks by L2 distance while the in-memory store ranks by cosine similarity. The order is the same for embeddings of length 1, but can differ otherwise. With bigram counts that are not normalized, the top 3 matched for 2 of 7 questions; with normalized ones, 7 of 7 (5 questions undecided because of ties are excluded; computed with numpy, without running FAISS)
 - Graph only collects relations directly attached to a node named in the question. It does not go two steps away
 

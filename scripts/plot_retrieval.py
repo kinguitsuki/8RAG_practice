@@ -1,10 +1,11 @@
 """検索の様子を図にするスクリプト(API キー・LLM・ネットワーク不要)。
 
 出力: docs/img/hyde_effect.png
-  「質問そのもの」と「HyDE の仮回答」を、それぞれサンプル文書 4 件とどれだけ似ているかで比べる。
+  「質問そのもの」と「HyDE の仮回答」を、それぞれサンプル文書とどれだけ似ているかで比べる。
+  文書は検索と同じくチャンクに分け、文書ごとに最も近いチャンクの類似度を描く。
   質問と文書に共通の 2 文字組が無いと、この埋め込みでは類似度がすべて 0 になり、順位が決まらない。
   仮回答は文書と語が重なるので差がつく。ただし、どれだけ差がつくかは仮回答の書き方しだいで、
-  正解の文書が 1 位にならない書き方もある(その例も一緒に描く)。
+  正解とそれ以外がほとんど並ぶ書き方もある(その例も一緒に描く)。
 
 注意: 埋め込みは tests/conftest.py と同じ「文字 2 文字組」の簡易版です。
 実際の埋め込みモデル(OpenAI / nomic-embed-text)の数値ではありません。仕組みを見るための図です。
@@ -22,7 +23,7 @@ import numpy as np
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from rag.common import get_sample_documents  # noqa: E402
+from rag.common import get_sample_chunks, get_sample_documents  # noqa: E402
 from tests.conftest import BigramEmbeddings  # noqa: E402
 
 plt.rcParams["font.family"] = ["Yu Gothic", "Meiryo", "MS Gothic", "sans-serif"]
@@ -43,16 +44,22 @@ def main():
     emb = BigramEmbeddings()
     docs = get_sample_documents()
     labels = [d.metadata["category"] for d in docs]
-    doc_vecs = emb.embed_documents([d.page_content for d in docs])
+    chunks = [c.page_content for c in get_sample_chunks()]
+    # チャンクを、元の文書ごとにまとめる(チャンクの本文は、元の文書の一部がそのまま入っている)
+    vectors = [emb.embed_documents([c for c in chunks if c in d.page_content]) for d in docs]
+
+    def best(query):
+        return [max(cosine(query, v) for v in group) for group in vectors]
+
     q = emb.embed_query(QUESTION)
     h = emb.embed_query(HYPOTHETICAL)
     g = emb.embed_query(HYPOTHETICAL_VAGUE)
-    sq = [cosine(q, v) for v in doc_vecs]
-    sg = [cosine(g, v) for v in doc_vecs]
-    sh = [cosine(h, v) for v in doc_vecs]
+    sq = best(q)
+    sg = best(g)
+    sh = best(h)
 
     x = np.arange(len(docs))
-    fig, ax = plt.subplots(figsize=(7.5, 4))
+    fig, ax = plt.subplots(figsize=(10, 4))
     series = [
         (sq, f"質問そのもの: 「{QUESTION}」", "#90a4ae"),
         (sg, "仮回答(語があまり重ならない例)", "#f9a825"),
@@ -61,7 +68,7 @@ def main():
     for offset, (values, label, color) in zip((-0.27, 0, 0.27), series):
         bars = ax.bar(x + offset, values, 0.27, label=label, color=color)
         ax.bar_label(bars, fmt="%.2f", fontsize=7)  # 0 の棒は見えないので数値も書く
-    ax.set_xticks(x, [f"{l}\n" + docs[i].page_content[:10] + "…" for i, l in enumerate(labels)])
+    ax.set_xticks(x, [f"{l}\n" + docs[i].page_content[:8] + "…" for i, l in enumerate(labels)])
     ax.set_ylabel("コサイン類似度")
     ax.set_title("HyDE の効果(簡易埋め込みでの例): 正解の文書は product")
     ax.legend(fontsize=8)

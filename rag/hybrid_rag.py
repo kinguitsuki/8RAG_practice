@@ -23,6 +23,7 @@ from langchain_core.output_parsers import StrOutputParser
 
 from rag.common import (
     CONTEXT_RULE,
+    build_retriever,
     build_vectorstore,
     get_embeddings,
     get_llm,
@@ -37,13 +38,13 @@ class HybridRAG:
     ベクトル検索とグラフ検索を併用するRAGです。
     """
 
-    def __init__(self, k: int = 3) -> None:
+    def __init__(self, k: int = 3, min_score: float | None = None) -> None:
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
         chunks = get_sample_chunks()
         self.vectorstore = build_vectorstore(chunks, self.embeddings)
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
+        self.retriever = build_retriever(self.vectorstore, self.embeddings, k, min_score)
 
         # グラフ検索部分は GraphRAG クラスをそのまま再利用する。
         # （アーキテクチャを部品として組み合わせられることを示す狙いもある）

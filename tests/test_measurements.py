@@ -22,6 +22,7 @@ DOCS = ("docs/implementation_summary.md", "docs/en/implementation_summary.md")
         ("scenarios", measure_rags.measure_scenarios),
         ("sample_data", measure_rags.measure_sample_data),
         ("top_k", measure_rags.measure_top_k),
+        ("min_score", measure_rags.measure_min_score),
         ("chunking", measure_rags.measure_chunking),
         ("hyde", measure_rags.measure_hyde),
         ("metric", measure_rags.measure_metric),
@@ -49,8 +50,20 @@ def test_call_table_in_the_docs_matches_the_records(doc):
         assert row in text, f"{doc} の表に {row} が無い"
 
 
-def test_hyde_values_match_the_readme():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", ["README.md", "README.en.md"])
+def test_hyde_values_match_the_readme(name):
+    readme = (ROOT / name).read_text(encoding="utf-8")
     for row in RECORDED["hyde"]:
         if row["key"] in ("question", "vague", "specific"):  # README の表にある 3 行
             assert f"| {row['gold']:.3f} | {row['best_other']:.3f} |" in readme
+
+
+@pytest.mark.parametrize("doc", DOCS)
+def test_hyde_and_min_score_tables_in_the_docs_match_the_records(doc):
+    text = (ROOT / doc).read_text(encoding="utf-8")
+    for row in RECORDED["hyde"]:
+        assert f"| {row['gold']:.3f} | {row['best_other']:.3f} |" in text
+    for row in RECORDED["min_score"]["sweep"]:
+        same, para = row["same_words"], row["paraphrased"]
+        cells = f"| {same['kept']} | {same['unrelated']:.2f} | {para['kept']} | {para['unrelated']:.2f} | {para['empty']} |"
+        assert cells in text, f"{doc} の表に {cells} が無い"

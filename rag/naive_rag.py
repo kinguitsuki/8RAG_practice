@@ -21,6 +21,7 @@ from langchain_core.output_parsers import StrOutputParser
 
 from rag.common import (
     CONTEXT_RULE,
+    build_retriever,
     build_vectorstore,
     get_embeddings,
     get_llm,
@@ -35,7 +36,7 @@ class NaiveRAG:
     「検索してからLLMに渡す」という、RAGの最小構成を理解するためのクラスです。
     """
 
-    def __init__(self, k: int = 3) -> None:
+    def __init__(self, k: int = 3, min_score: float | None = None) -> None:
         self.llm = get_llm()
         self.embeddings = get_embeddings()
 
@@ -46,7 +47,8 @@ class NaiveRAG:
 
         # k=3: 上位3件の関連文書を取得する設定。多すぎるとノイズが増え、
         # 少なすぎると必要な情報が欠落するため、まずは3件程度から調整するのが一般的。
-        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
+        # min_score を指定すると、上位3件でも類似度がそれ未満の文書は渡さない(既定は下限なし)。
+        self.retriever = build_retriever(self.vectorstore, self.embeddings, k, min_score)
 
         self.prompt = ChatPromptTemplate.from_template(
             "以下のコンテキストのみを参考に、質問に日本語で回答してください。\n"

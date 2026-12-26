@@ -7,6 +7,7 @@
   scenarios      … 手法・分岐ごとの「LLM 呼び出し回数・検索回数・最後のプロンプトに入った根拠」
   top_k          … k を変えたとき、正解の文書が検索結果に入る質問の数と、渡る文字数
   chunking       … chunk_size / chunk_overlap を変えたときのチャンク数と、答えの語が残るか
+  min_score      … 類似度の下限を変えたとき、正解が残る質問の数と、渡る無関係な文書の数
   hyde           … 仮回答の書き方を変えたときの、正解と正解以外の類似度
   recursion_limit… Agentic RAG の上限を変えたとき、何回で止まるか
   metric         … 同じ埋め込みで、コサイン類似度と L2 距離の上位 3 件が一致するか
@@ -44,7 +45,7 @@ from rag import (  # noqa: E402
     multimodal_rag,
     naive_rag,
 )
-from rag.common import get_sample_chunks, get_sample_documents  # noqa: E402
+from rag.common import get_sample_chunks, get_sample_documents, search  # noqa: E402
 from tests.conftest import CORPUS, BigramEmbeddings, corpus_documents  # noqa: E402
 
 OUT = ROOT / "docs" / "data" / "rag_measurements.json"
@@ -110,7 +111,8 @@ HYDE_QUERIES = [
 class Trace:
     """RAG の実行中に起きたこと(LLM 呼び出しと検索)を、起きた順に記録する。"""
 
-    def __init__(self):
+    def __init__(self, texts=None):
+        self.texts = CORPUS if texts is None else texts  # {id: 本文}。根拠に入ったかを調べる対象
         self.events = []
         self.answer_prompt = ""
         self.unrelated = 0  # 類似度 0(質問と無関係)なのに、k 件をそろえるために拾った数
@@ -130,15 +132,15 @@ class Trace:
             "searches": kinds.count("search"),
             "steps": len(self.events),
             "events": self.events,
-            "evidence": evidence(self.answer_prompt),
+            "evidence": evidence(self.answer_prompt, self.texts),
             "zero_similarity_hits": self.unrelated,
             "prompt_chars": len(self.answer_prompt),
         }
 
 
-def evidence(prompt):
+def evidence(prompt, texts):
     """回答を作るプロンプトに、どの根拠が入っているか。"""
-    ids = [key for key, text in CORPUS.items() if text in prompt]
+    ids = [key for key, text in texts.items() if text in prompt]
     if CAPTION in prompt:
         ids.append("caption")
     ids += [f"graph:{name}" for name in ("防水性能", "バッテリー", "配送方法") if f"->{name}" in prompt]
@@ -258,8 +260,8 @@ def fakes(trace, llm, chunks=corpus_documents):
         yield
 
 
-def run(cls, question=QUESTION, rag_kwargs=None, chunks=corpus_documents, **llm_kwargs):
-    trace = Trace()
+def run(cls, question=QUESTION, rag_kwargs=None, chunks=corpus_documents, texts=None, **llm_kwargs):
+    trace = Trace(texts)
     llm = ScriptedChat(trace=trace, **llm_kwargs)
     with fakes(trace, llm, chunks):
         rag = cls(**(rag_kwargs or {}))
@@ -298,14 +300,19 @@ def measure_scenarios():
 
 
 def measure_sample_data():
-    """main.py が実際に使うサンプル文書 4 件で、既定の k がどれだけの割合を拾うか。"""
-    total = len(get_sample_chunks())
-    naive = run(naive_rag.NaiveRAG, chunks=get_sample_chunks)
-    multimodal = run(multimodal_rag.MultimodalRAG, chunks=get_sample_chunks)
-    corrective = run(corrective_rag.CorrectiveRAG, chunks=get_sample_chunks, judgment="不足")
+    """main.py が実際に使うサンプル文書が何チャンクに分かれ、既定の k がどれだけの割合を拾うか。"""
+    lengths = [len(d.page_content) for d in get_sample_documents()]
+    texts = {f"chunk{i}": c.page_content for i, c in enumerate(get_sample_chunks())}
+    total = len(texts)
+    options = {"chunks": get_sample_chunks, "texts": texts}
+    naive = run(naive_rag.NaiveRAG, **options)
+    multimodal = run(multimodal_rag.MultimodalRAG, **options)
+    corrective = run(corrective_rag.CorrectiveRAG, judgment="不足", **options)
     return {
+        "documents": len(lengths),
+        "shortest_document_chars": min(lengths),
+        "longest_document_chars": max(lengths),
         "chunks": total,
-        "longest_document_chars": max(len(d.page_content) for d in get_sample_documents()),
         "naive_retrieved": len(naive["evidence"]),
         "multimodal_total": total + 1,
         "multimodal_retrieved": len(multimodal["evidence"]),
@@ -386,19 +393,42 @@ def measure_chunking(k=3):
     }
 
 
+def measure_min_score(k=3):
+    """類似度の下限(min_score)を変えて、文書 12 件・質問 12 問ずつで数える。
+    kept は「正解の文書が渡った質問」の数、unrelated は「1 問あたりに渡った正解以外の文書」の平均。"""
+    embeddings = BigramEmbeddings()
+    store = TracedStore.from_documents(corpus_documents(), embeddings)
+    groups = {"same_words": {q: gold for q, (gold, _) in LABELED.items()}, "paraphrased": PARAPHRASED}
+    rows = []
+    for min_score in (None, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4):
+        row = {"min_score": min_score}
+        for name, questions in groups.items():
+            results = [
+                (gold, [d.metadata["id"] for d in search(store, embeddings, q, k, min_score)])
+                for q, gold in questions.items()
+            ]
+            row[name] = {
+                "kept": sum(gold in ids for gold, ids in results),
+                "unrelated": round(statistics.mean(len(set(ids) - {gold}) for gold, ids in results), 2),
+                "empty": sum(not ids for _, ids in results),
+            }
+        rows.append(row)
+    return {"k": k, "questions": len(LABELED), "sweep": rows}
+
+
 def cosine(a, b):
     a, b = np.array(a), np.array(b)
     return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))
 
 
 def measure_hyde():
-    """サンプル文書 4 件での、正解(product)と、正解以外で最も高い文書の類似度。"""
-    embeddings, docs, rows = BigramEmbeddings(), get_sample_documents(), []
+    """サンプル文書のチャンクでの、正解(product)と、正解以外で最も高いものの類似度。"""
+    embeddings, docs, rows = BigramEmbeddings(), get_sample_chunks(), []
     vectors = embeddings.embed_documents([d.page_content for d in docs])
     for key, text in HYDE_QUERIES:
         query = embeddings.embed_query(text)
         scores = [(d.metadata["category"], cosine(query, v)) for d, v in zip(docs, vectors)]
-        gold = next(s for name, s in scores if name == "product")
+        gold = max(s for name, s in scores if name == "product")
         name, other = max((x for x in scores if x[0] != "product"), key=lambda x: x[1])
         winner = "none" if max(gold, other) == 0 else ("product" if gold > other else name)
         rows.append({"key": key, "text": text, "gold": round(gold, 3), "best_other": round(other, 3), "top": winner})
@@ -465,6 +495,7 @@ def measure():
         "sample_data": measure_sample_data(),
         "top_k": measure_top_k(),
         "chunking": measure_chunking(),
+        "min_score": measure_min_score(),
         "hyde": measure_hyde(),
         "recursion_limit": measure_recursion_limit(),
         "metric": measure_metric(),
@@ -478,7 +509,7 @@ def main():
     print(OUT)
     for name, s in result["scenarios"].items():
         print(f"{name:18} LLM {s['llm_calls']} 検索 {s['searches']} 根拠 {s['evidence']} {s['events']}")
-    for key in ("sample_data", "top_k", "hyde", "recursion_limit", "metric", "chunking"):
+    for key in ("sample_data", "top_k", "min_score", "hyde", "recursion_limit", "metric", "chunking"):
         print(key, json.dumps(result[key], ensure_ascii=False))
 
 
