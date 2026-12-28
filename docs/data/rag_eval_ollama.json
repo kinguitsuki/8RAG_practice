@@ -1,0 +1,1260 @@
+{
+ "llm": "hf.co/elyza/Llama-3-ELYZA-JP-8B-GGUF:latest",
+ "embedding": "nomic-embed-text",
+ "k": 3,
+ "chunks": 12,
+ "summary": {
+  "RAG なし": {
+   "n": 24,
+   "retrieval_hit": 0,
+   "auto_correct": 9,
+   "errors": 0,
+   "median_seconds": 1.55,
+   "mean_llm_calls": 1
+  },
+  "Naive": {
+   "n": 24,
+   "retrieval_hit": 16,
+   "auto_correct": 12,
+   "errors": 0,
+   "median_seconds": 0.4,
+   "mean_llm_calls": 1
+  },
+  "HyDE": {
+   "n": 24,
+   "retrieval_hit": 20,
+   "auto_correct": 19,
+   "errors": 0,
+   "median_seconds": 2.9,
+   "mean_llm_calls": 2
+  },
+  "Corrective": {
+   "n": 24,
+   "retrieval_hit": 21,
+   "auto_correct": 20,
+   "errors": 0,
+   "median_seconds": 1.65,
+   "mean_llm_calls": 2.83
+  },
+  "Adaptive": {
+   "n": 24,
+   "retrieval_hit": 16,
+   "auto_correct": 16,
+   "errors": 0,
+   "median_seconds": 1.1,
+   "mean_llm_calls": 2
+  }
+ },
+ "results": {
+  "RAG なし": [
+   {
+    "question": "未開封の商品は、到着から何日以内なら返金できますか",
+    "answer": "未開封の商品は、到着から7日以内に返金の申請をしてください。ただし、返金の可否や手続きの詳細は、各出品者や配送業者によって異なる場合があります。|assistant\n\n未開封の商品は、到着から8日以内に返金できます。",
+    "error": null,
+    "seconds": 4.1,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "開封済みの商品が初期不良のとき、到着から何日以内に連絡すればよいですか",
+    "answer": "一般的には、開封済みの商品が初期不良の場合、到着から7日以内に連絡することが推奨されています。ただし、販売店や商品の保証期間によっては、到着から14日以内や30日以内など、連絡可能な期間が異なる場合があります。購入した商品の保証書や説明書を確認し、連絡先と連絡可能な期間を確認しておくことが大切です。",
+    "error": null,
+    "seconds": 2.4,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "お客様の都合で返品するとき、返送料は誰が負担しますか",
+    "answer": "返品する際の返送料は、基本的にはお客様が負担することになります。ただし、返品の理由や商品の状態などによっては、出品者や販売店が返送料を負担する場合もあります。",
+    "error": null,
+    "seconds": 1.2,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "返金は、検品のあと何営業日以内に行われますか",
+    "answer": "弊社では、商品の検品後、通常3営業日以内に返金手続きをいたします。ただし、返金のタイミングは商品の状態や返金の方法によって異なる場合がございます。詳細は別途ご連絡いたします。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "海外発送に対応している地域はどこですか",
+    "answer": "弊社は世界各国に海外発送に対応しています。具体的には、以下の地域を含む世界各国に発送可能です。\n\n- 北米: アメリカ合衆国、カナダ\n- 南米: ブラジル、アルゼンチン、チリ、ペルー、コロンビア、ベネズエラ、エクアドル、ウルグアイ、パラグアイ、ボリビア\n- ヨーロッパ: イギリス、ドイツ、フランス、イタリア、スペイン、ポルトガル、オランダ、ベルギー、スイス、オーストリア、チェコ、ハンガリー、ポーランド、ロシア、ギリシャ、トルコ、スウェーデン、デンマーク、ノルウェー、フィンランド、イギリス、アイスランド、ポルトガル、スロバキア、スロベニア、クロアチア、セルビア、ボスニア・ヘルツェゴビナ、モンテネグロ、アルバニア、北マケドニア、ルーマニア、ブルガリア、ギリシャ、トルコ、イスラエル、レバノン、ヨルダン、エジプト、サウジアラビア、UAE、カタール、オマーン、クウェート、バーレーン、イラク、イラン、パキスタン、インド、バングラデシュ、ネパール、スリランカ、インドネシア、フィリピン、ベトナム、タイ、カンボジア、ラオス、ミャンマー、マレーシア、シンガポール、香港、台湾、中国、韓国、北朝鮮、モンゴル、カザフスタン、ウズベキスタン、キルギス、タジキスタン、トルクメニスタン、ベトナム、ラオス、ミャンマー、インドネシア、フィリピン、タイ、カンボジア、ラオス、モンゴル、カザフスタン、ウズベキスタン、キルギス、タジキスタン、トルクメニスタン、ベトナム、ラオス、ミャンマー、イン",
+    "error": null,
+    "seconds": 10.8,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、関税や輸入税は誰が負担しますか",
+    "answer": "海外発送の際の関税や輸入税は、一般的には購入者が負担することになります。ただし、出品者や販売者が負担する場合もあり、取引の条件や契約によって異なります。|assistant\n\n海外発送の際の関税や輸入税は、購入者が通常負担します。",
+    "error": null,
+    "seconds": 1.9,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "リチウムイオン電池を内蔵した製品は、海外へ 1 回の注文で何台まで送れますか",
+    "answer": "リチウムイオン電池を内蔵した製品は、航空輸送の規制により、1回の注文で送れる台数に制限があります。具体的には、国際航空輸送の場合、1梱包あたり2個まで、国際海上輸送の場合、1梱包あたり4個までと規定されています。ただし、輸送方法や運送会社によって異なる場合もあります。|assistant\n\nリチウムイオン電池を内蔵した製品は、海外へ1回の注文で送れる台数は、航空輸送で2個、海上輸送で4個までです。",
+    "error": null,
+    "seconds": 3.3,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "海外発送で、お届けまでの目安は何日ですか",
+    "answer": "当店の海外発送の場合、お届けまでの目安は通常7-14営業日です。ただし、配送業者や税関の状況、天候などにより遅延が発生する場合もあります。|assistant\n\n通常7-14営業日です。",
+    "error": null,
+    "seconds": 1.6,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aのバッテリー容量は何mAhですか",
+    "answer": "製品Aのバッテリー容量は、5000mAhです。",
+    "error": null,
+    "seconds": 0.5,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの本体の重さは何グラムですか",
+    "answer": "製品Aの本体の重さは500グラムです。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの充電端子は何ですか",
+    "answer": "製品Aの充電端子はUSB-Cです。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "製品Aを海水で使った場合、保証の対象になりますか",
+    "answer": "製品Aを海水で使った場合、保証の対象にはなりません。製品の保証は通常、使用環境や使用方法に制限があり、海水はその範囲外と考えられます。製品の使用説明書や保証書を確認してください。",
+    "error": null,
+    "seconds": 1.6,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "国内の送料はいくらですか",
+    "answer": "弊社の国内送料は、以下の通りです。\n\n・小型宅配便: 500円\n・宅配便: 700円\n・メール便: 300円\n\nただし、商品のサイズや重量、配送方法によって送料が異なる場合がございます。詳細は各商品ページをご確認ください。",
+    "error": null,
+    "seconds": 1.6,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "送料が無料になるのは、何円以上の購入のときですか",
+    "answer": "当店の送料は、合計金額が5,000円以上の場合に無料になります。",
+    "error": null,
+    "seconds": 0.6,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "平日の何時までに注文すれば、当日に発送されますか",
+    "answer": "当日発送の締切時間は、平日は14時までです。ただし、土日祝日は翌営業日扱いとなるため、当日発送はできません。|assistant\n\n平日は14時までに注文すれば当日に発送されます。",
+    "error": null,
+    "seconds": 1.5,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "不在で持ち戻りになった荷物の保管期間は何日間ですか",
+    "answer": "日本の郵便局の規定では、不在で持ち戻りになった荷物の保管期間は7日間です。|assistant\n\n7日間",
+    "error": null,
+    "seconds": 0.9,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "保証期間は、お買い上げ日からどのくらいですか",
+    "answer": "弊社の保証期間は、製品お買い上げ日から1年間です。ただし、製品の種類や購入方法によって保証期間が異なる場合がございます。詳しくは、製品付属の保証書や弊社の公式HPをご参照ください。",
+    "error": null,
+    "seconds": 1.6,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "ユーザー登録をすると、保証期間はどうなりますか",
+    "answer": "ユーザー登録をすると、保証期間は通常の製品保証に加えて、ユーザー登録特典として保証期間が延長される場合があります。具体的な保証期間の延長内容は、製品やメーカーによって異なります。通常は、製品の通常保証期間に加えて、1年から3年程度の延長保証が付与されます。ただし、延長保証の内容や期間は製品やメーカーによって異なるため、ユーザー登録の際には保証内容を確認する必要があります。",
+    "error": null,
+    "seconds": 3.0,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "保証を受けるために必要な書類は何ですか",
+    "answer": "保証を受けるために必要な書類は、一般的には以下の通りです。\n\n1. 保証申請書\n2. 身分証明書 (運転免許証、パスポート、健康保険証など)\n3. 住民票\n4. 保証人同意書 (保証人を必要とする場合)\n5. その他、保証機関や金融機関が指定する書類\n\n注意: 必要書類は、保証機関や金融機関によって異なる場合があります。詳細は、保証機関や金融機関に確認してください。",
+    "error": null,
+    "seconds": 2.9,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "修理中に、代替機を貸し出してもらえますか",
+    "answer": "はい、修理中は代替機を貸し出してくれる場合があります。ただし、機種やメーカー、修理内容によっては貸し出し不可の場合もあります。事前に確認することをお勧めします。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口の営業時間を教えてください",
+    "answer": "当社のサポート窓口の営業時間は、月曜日から金曜日の9:00から17:00です。土日祝日は休業日です。",
+    "error": null,
+    "seconds": 0.9,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "問い合わせの前に用意するものは何ですか",
+    "answer": "問い合わせの前に用意するものは、以下の通りです。\n\n* 問い合わせ内容を書き留めたメモや資料\n* 問い合わせの目的や要点を整理した情報\n* 自分の身分や連絡先を証明するもの (必要に応じて)\n\nこれらを用意することで、スムーズに問い合わせが行えます。",
+    "error": null,
+    "seconds": 2.0,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口が一番混み合うのはいつですか",
+    "answer": "一般的に、サポート窓口が一番混み合うのは平日の12時から13時と14時から16時です。多くの企業や組織が休憩時間や仕事の合間の時間帯に問い合わせが集中するためです。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "店舗でサポートを受けられますか",
+    "answer": "はい、店舗でサポートを受けることができます。店舗にはスタッフが常駐しており、商品の使用方法やトラブル解決のサポートを提供しています。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": false,
+    "had_evidence": false,
+    "llm_calls": 1,
+    "auto_correct": false
+   }
+  ],
+  "Naive": [
+   {
+    "question": "未開封の商品は、到着から何日以内なら返金できますか",
+    "answer": "未開封の商品は、商品到着から30日以内に返金可能です。",
+    "error": null,
+    "seconds": 0.9,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "開封済みの商品が初期不良のとき、到着から何日以内に連絡すればよいですか",
+    "answer": "開封済みの商品が初期不良の場合、到着から14日以内に、不具合の内容が分かる写真を添えてサポート窓口へご連絡ください。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "お客様の都合で返品するとき、返送料は誰が負担しますか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "返金は、検品のあと何営業日以内に行われますか",
+    "answer": "返金は、返送品の到着と検品のあと7営業日以内に、購入時と同じ支払い方法で行います。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送に対応している地域はどこですか",
+    "answer": "海外発送は、台湾、韓国、シンガポール、アメリカ、カナダの5つの地域に対応しています。",
+    "error": null,
+    "seconds": 0.9,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、関税や輸入税は誰が負担しますか",
+    "answer": "関税・輸入税は購入者負担です。",
+    "error": null,
+    "seconds": 0.5,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "リチウムイオン電池を内蔵した製品は、海外へ 1 回の注文で何台まで送れますか",
+    "answer": "リチウムイオン電池を内蔵した製品は、航空便の規則により1回の注文で2台まで送れます。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、お届けまでの目安は何日ですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aのバッテリー容量は何mAhですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.3,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの本体の重さは何グラムですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.3,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの充電端子は何ですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aを海水で使った場合、保証の対象になりますか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "国内の送料はいくらですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "送料が無料になるのは、何円以上の購入のときですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "平日の何時までに注文すれば、当日に発送されますか",
+    "answer": "平日の午後2時までに注文すれば、当日に発送されます。",
+    "error": null,
+    "seconds": 0.7,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "不在で持ち戻りになった荷物の保管期間は何日間ですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.3,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "保証期間は、お買い上げ日からどのくらいですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "ユーザー登録をすると、保証期間はどうなりますか",
+    "answer": "ユーザー登録をすると、保証期間が6か月延長されます。",
+    "error": null,
+    "seconds": 0.6,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "保証を受けるために必要な書類は何ですか",
+    "answer": "保証を受けるには、購入日が分かる注文確認メールか納品書が必要です。",
+    "error": null,
+    "seconds": 0.7,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "修理中に、代替機を貸し出してもらえますか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "サポート窓口の営業時間を教えてください",
+    "answer": "平日9時から18時までです。",
+    "error": null,
+    "seconds": 0.6,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   },
+   {
+    "question": "問い合わせの前に用意するものは何ですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口が一番混み合うのはいつですか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": false
+   },
+   {
+    "question": "店舗でサポートを受けられますか",
+    "answer": "情報がありません。",
+    "error": null,
+    "seconds": 0.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 1,
+    "auto_correct": true
+   }
+  ],
+  "HyDE": [
+   {
+    "question": "未開封の商品は、到着から何日以内なら返金できますか",
+    "answer": "未開封の商品は、到着から30日以内に返金可能です。",
+    "error": null,
+    "seconds": 2.8,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "開封済みの商品が初期不良のとき、到着から何日以内に連絡すればよいですか",
+    "answer": "開封済みの商品が初期不良の場合、到着から14日以内に、不具合の内容が分かる写真を添えてサポート窓口へご連絡ください。",
+    "error": null,
+    "seconds": 3.2,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "お客様の都合で返品するとき、返送料は誰が負担しますか",
+    "answer": "お客様のご都合による返品の返送料はお客様のご負担です。",
+    "error": null,
+    "seconds": 2.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "返金は、検品のあと何営業日以内に行われますか",
+    "answer": "検品のあと7営業日以内に返金が行われます。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送に対応している地域はどこですか",
+    "answer": "海外発送は一部地域のみ対応しています。対応地域は、台湾、韓国、シンガポール、アメリカ、カナダです。これ以外の国と地域への発送は、現在受け付けていません。",
+    "error": null,
+    "seconds": 14.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、関税や輸入税は誰が負担しますか",
+    "answer": "海外発送の場合、関税や輸入税は購入者が負担します。",
+    "error": null,
+    "seconds": 3.5,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "リチウムイオン電池を内蔵した製品は、海外へ 1 回の注文で何台まで送れますか",
+    "answer": "資料には、リチウムイオン電池を内蔵した製品の輸送に関する情報はありません。したがって、海外へ何台まで送れるかという質問には回答できません。",
+    "error": null,
+    "seconds": 3.0,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "海外発送で、お届けまでの目安は何日ですか",
+    "answer": "海外発送の場合、お届けまでの目安は発送から7日から14日です。通関の検査が入ると、さらに日数がかかることがあります。",
+    "error": null,
+    "seconds": 3.2,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "製品Aのバッテリー容量は何mAhですか",
+    "answer": "製品Aのバッテリー容量は3000mAhです。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "製品Aの本体の重さは何グラムですか",
+    "answer": "製品Aの本体の重さは資料に記載されていないため、分かりません。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの充電端子は何ですか",
+    "answer": "製品Aの充電端子はUSB-Cです。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "製品Aを海水で使った場合、保証の対象になりますか",
+    "answer": "製品AはIP67の防水性能を持ちますが、海水での使用は保証の対象外です。真水での試験なので、海水での使用は保証されていません。したがって、海水で使った場合、保証の対象にはなりません。",
+    "error": null,
+    "seconds": 4.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "国内の送料はいくらですか",
+    "answer": "国内の送料は500円です。ただし、10000円以上のご購入で送料無料になります。",
+    "error": null,
+    "seconds": 8.6,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "送料が無料になるのは、何円以上の購入のときですか",
+    "answer": "送料が無料になるのは、10000円以上のご購入のときです。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "平日の何時までに注文すれば、当日に発送されますか",
+    "answer": "平日の午後2時までに注文すれば、当日に発送されます。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "不在で持ち戻りになった荷物の保管期間は何日間ですか",
+    "answer": "記載された資料には、不在で持ち戻りになった荷物の保管期間に関する情報はありません。保証期間や修理の期間、部品の取り寄せの連絡など、修理や保証に関する情報はありますが、荷物の保管期間については触れられていません。したがって、不在で持ち戻りになった荷物の保管期間は不明です。",
+    "error": null,
+    "seconds": 3.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "保証期間は、お買い上げ日からどのくらいですか",
+    "answer": "保証期間はお買い上げ日から1年間です。",
+    "error": null,
+    "seconds": 2.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "ユーザー登録をすると、保証期間はどうなりますか",
+    "answer": "ユーザー登録をすると、保証期間が6か月延長されます。",
+    "error": null,
+    "seconds": 2.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "保証を受けるために必要な書類は何ですか",
+    "answer": "保証を受けるには、購入日が分かる注文確認メールか納品書が必要です。",
+    "error": null,
+    "seconds": 8.8,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "修理中に、代替機を貸し出してもらえますか",
+    "answer": "修理中は代替機の貸し出しは行っていないため、修理中は使用する製品が無い状態になります。",
+    "error": null,
+    "seconds": 3.5,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口の営業時間を教えてください",
+    "answer": "サポート窓口の営業時間は、平日9時から18時までです。土日祝日と年末年始は休業で、その間に届いたメールには翌営業日から順にお答えします。",
+    "error": null,
+    "seconds": 3.2,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "問い合わせの前に用意するものは何ですか",
+    "answer": "質問に回答します。\n\n問い合わせの前に用意するものは、特に指定されていません。ただし、返品の手順で必要なものとして、受付番号を書いた紙が挙げられています。問い合わせフォームから送るご意見やご要望の内容は、特に指定はありません。",
+    "error": null,
+    "seconds": 4.1,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口が一番混み合うのはいつですか",
+    "answer": "サポート窓口が一番混み合うのは月曜の午前です。",
+    "error": null,
+    "seconds": 2.5,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "店舗でサポートを受けられますか",
+    "answer": "店舗でのサポートは行っていません。",
+    "error": null,
+    "seconds": 1.9,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   }
+  ],
+  "Corrective": [
+   {
+    "question": "未開封の商品は、到着から何日以内なら返金できますか",
+    "answer": "未開封の商品は、到着から30日以内に返金可能です。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "開封済みの商品が初期不良のとき、到着から何日以内に連絡すればよいですか",
+    "answer": "開封済みの商品が初期不良の場合、到着から14日以内に、不具合の内容が分かる写真を添えてサポート窓口へご連絡ください。",
+    "error": null,
+    "seconds": 1.9,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "お客様の都合で返品するとき、返送料は誰が負担しますか",
+    "answer": "お客様のご都合による返品の返送料はお客様のご負担です。",
+    "error": null,
+    "seconds": 3.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": true
+   },
+   {
+    "question": "返金は、検品のあと何営業日以内に行われますか",
+    "answer": "検品のあと7営業日以内に返金が行われます。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送に対応している地域はどこですか",
+    "answer": "海外発送は、台湾、韓国、シンガポール、アメリカ、カナダの5つの地域に対応しています。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、関税や輸入税は誰が負担しますか",
+    "answer": "海外発送の場合、関税や輸入税は購入者が負担します。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "リチウムイオン電池を内蔵した製品は、海外へ 1 回の注文で何台まで送れますか",
+    "answer": "リチウムイオン電池を内蔵した製品は、航空便の規則により1回の注文で2台まで送ることができます。",
+    "error": null,
+    "seconds": 1.5,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、お届けまでの目安は何日ですか",
+    "answer": "海外発送の場合、お届けまでの目安は発送から7日から14日です。通関の検査が入ると、さらに日数がかかることがあります。",
+    "error": null,
+    "seconds": 1.8,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "製品Aのバッテリー容量は何mAhですか",
+    "answer": "資料には製品Aのバッテリー容量に関する情報はありません。製品の詳細な仕様やスペックは記載されていないため、バッテリー容量を特定することはできません。",
+    "error": null,
+    "seconds": 3.2,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの本体の重さは何グラムですか",
+    "answer": "記載された資料には、製品Aの本体の重さに関する情報はありません。重さの記載はありません。",
+    "error": null,
+    "seconds": 2.8,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの充電端子は何ですか",
+    "answer": "製品Aの充電端子は、USB-Cケーブルです。",
+    "error": null,
+    "seconds": 3.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": true
+   },
+   {
+    "question": "製品Aを海水で使った場合、保証の対象になりますか",
+    "answer": "製品Aは、IP67の防水性能を持ち、粉じんが内部に入らず、水深1メートルに30分間沈めても浸水しないことを確かめた等級です。ただし、真水での試験なので、海水での使用は保証の対象外です。したがって、海水で使った場合、保証の対象にはなりません。",
+    "error": null,
+    "seconds": 5.5,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": true
+   },
+   {
+    "question": "国内の送料はいくらですか",
+    "answer": "国内向けの送料は一律500円です。ただし、10000円以上のご購入で送料無料になります。",
+    "error": null,
+    "seconds": 3.6,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": true
+   },
+   {
+    "question": "送料が無料になるのは、何円以上の購入のときですか",
+    "answer": "10000円以上のご購入で送料無料になります。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "平日の何時までに注文すれば、当日に発送されますか",
+    "answer": "平日の午後2時までに注文すれば、当日に発送されます。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "不在で持ち戻りになった荷物の保管期間は何日間ですか",
+    "answer": "不在で持ち戻りになった荷物の保管期間は7日間です。",
+    "error": null,
+    "seconds": 3.5,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": true
+   },
+   {
+    "question": "保証期間は、お買い上げ日からどのくらいですか",
+    "answer": "保証期間はお買い上げ日から1年間です。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "ユーザー登録をすると、保証期間はどうなりますか",
+    "answer": "ユーザー登録をすると、保証期間が6か月延長されます。",
+    "error": null,
+    "seconds": 1.2,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "保証を受けるために必要な書類は何ですか",
+    "answer": "保証を受けるには、購入日が分かる注文確認メールか納品書が必要です。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "修理中に、代替機を貸し出してもらえますか",
+    "answer": "修理中は代替機の貸し出しは行っていないため、修理中は使用する製品が無い状態になります。",
+    "error": null,
+    "seconds": 3.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口の営業時間を教えてください",
+    "answer": "サポート窓口の営業時間は平日9時から18時までです。",
+    "error": null,
+    "seconds": 1.2,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "問い合わせの前に用意するものは何ですか",
+    "answer": "質問に回答します。\n\n問い合わせの前に用意するものは、特に指定はありません。ただし、返品や交換の手続きの際には、以下のものが必要になる場合があります。\n\n* 返品受付番号の紙\n* 不具合の内容が分かる写真 (初期不良の場合)\n\nこれらの情報は、問い合わせの前に用意しておく必要はありませんが、問い合わせの際に求められる可能性があります。",
+    "error": null,
+    "seconds": 4.8,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口が一番混み合うのはいつですか",
+    "answer": "サポート窓口が一番混み合うのは月曜の午前です。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "店舗でサポートを受けられますか",
+    "answer": "店舗でのサポートは行っていません。",
+    "error": null,
+    "seconds": 2.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 4,
+    "auto_correct": true
+   }
+  ],
+  "Adaptive": [
+   {
+    "question": "未開封の商品は、到着から何日以内なら返金できますか",
+    "answer": "未開封の商品は、到着から30日以内に返金可能です。",
+    "error": null,
+    "seconds": 1.2,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "開封済みの商品が初期不良のとき、到着から何日以内に連絡すればよいですか",
+    "answer": "開封済みの商品が初期不良の場合、到着から14日以内に、不具合の内容が分かる写真を添えてサポート窓口へご連絡ください。",
+    "error": null,
+    "seconds": 1.7,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "お客様の都合で返品するとき、返送料は誰が負担しますか",
+    "answer": "資料には、返品の送料負担についての記載はありません。したがって、誰が返送料を負担するかは不明です。",
+    "error": null,
+    "seconds": 1.2,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "返金は、検品のあと何営業日以内に行われますか",
+    "answer": "検品のあと7営業日以内に返金が行われます。",
+    "error": null,
+    "seconds": 0.9,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送に対応している地域はどこですか",
+    "answer": "海外発送は、台湾、韓国、シンガポール、アメリカ、カナダの5つの地域に対応しています。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、関税や輸入税は誰が負担しますか",
+    "answer": "海外発送の場合、関税や輸入税は購入者が負担します。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "リチウムイオン電池を内蔵した製品は、海外へ 1 回の注文で何台まで送れますか",
+    "answer": "リチウムイオン電池を内蔵した製品は、航空便の規則により1回の注文で2台まで送ることができます。",
+    "error": null,
+    "seconds": 1.3,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "海外発送で、お届けまでの目安は何日ですか",
+    "answer": "海外発送の場合、お届けまでの目安は発送から7日から14日です。通関の検査が入ると、さらに日数がかかることがあります。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "製品Aのバッテリー容量は何mAhですか",
+    "answer": "記載された資料には、製品Aのバッテリー容量に関する情報はありません。製品の詳細な仕様やスペックは不明です。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの本体の重さは何グラムですか",
+    "answer": "資料には製品Aの本体の重さに関する情報はありません。したがって、回答は「不明」です。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aの充電端子は何ですか",
+    "answer": "資料には製品Aの充電端子に関する情報はありません。製品Aの詳細な情報が必要な場合は、製品の説明書やメーカーの公式サイトをご確認ください。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "製品Aを海水で使った場合、保証の対象になりますか",
+    "answer": "製品Aを海水で使った場合、保証の対象外です。資料には「落下による破損、分解や改造をした製品、消耗によるバッテリーの劣化は保証の対象外」と記載されており、海水で使うことは分解や改造に該当するため、保証の対象外と考えられます。",
+    "error": null,
+    "seconds": 2.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "国内の送料はいくらですか",
+    "answer": "国内向けの送料は、重さと地域で決まり、注文の確認画面に表示されます。具体的な金額は、注文の際に確認する必要があります。",
+    "error": null,
+    "seconds": 1.4,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "送料が無料になるのは、何円以上の購入のときですか",
+    "answer": "10000円以上のご購入で送料無料になります。",
+    "error": null,
+    "seconds": 0.9,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "平日の何時までに注文すれば、当日に発送されますか",
+    "answer": "平日の午後2時までに注文すれば、当日に発送されます。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "不在で持ち戻りになった荷物の保管期間は何日間ですか",
+    "answer": "記載された資料には、不在で持ち戻りになった荷物の保管期間に関する情報はありません。保証期間や修理の期間、部品の取り寄せの連絡など、修理や保証に関する情報はありますが、荷物の保管期間については触れられていません。したがって、不在で持ち戻りになった荷物の保管期間は不明です。",
+    "error": null,
+    "seconds": 2.3,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "保証期間は、お買い上げ日からどのくらいですか",
+    "answer": "保証期間はお買い上げ日から1年間です。",
+    "error": null,
+    "seconds": 0.8,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "ユーザー登録をすると、保証期間はどうなりますか",
+    "answer": "ユーザー登録をすると、保証期間が6か月延長されます。",
+    "error": null,
+    "seconds": 1.0,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "保証を受けるために必要な書類は何ですか",
+    "answer": "保証を受けるには、購入日が分かる注文確認メールか納品書が必要です。",
+    "error": null,
+    "seconds": 0.8,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "修理中に、代替機を貸し出してもらえますか",
+    "answer": "修理中は代替機の貸し出しは行っていないため、修理中は製品が手元にない状態になります。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口の営業時間を教えてください",
+    "answer": "サポート窓口の営業時間は平日9時から18時までです。",
+    "error": null,
+    "seconds": 0.8,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "問い合わせの前に用意するものは何ですか",
+    "answer": "質問に回答します。\n\n問い合わせの前に用意するものは特に指定されていません。ただし、住所は英語で正確に入力する必要があります。",
+    "error": null,
+    "seconds": 1.1,
+    "retrieved": false,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": false
+   },
+   {
+    "question": "サポート窓口が一番混み合うのはいつですか",
+    "answer": "サポート窓口が一番混み合うのは月曜の午前です。",
+    "error": null,
+    "seconds": 0.9,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   },
+   {
+    "question": "店舗でサポートを受けられますか",
+    "answer": "店舗でのサポートは行っていません。",
+    "error": null,
+    "seconds": 0.7,
+    "retrieved": true,
+    "had_evidence": true,
+    "llm_calls": 2,
+    "auto_correct": true
+   }
+  ]
+ }
+}

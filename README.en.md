@@ -37,6 +37,26 @@ flowchart LR
 
 > The counts in the figure measure behaviour with a fake embedding and a fake LLM. They are not an evaluation of real quality.
 
+## Evaluation with real models (Ollama, 24 questions)
+
+The figures and measurements above used a fake LLM and fake embeddings. Here I ran **real Ollama models** on 24 questions (4 per document; the answer is one sentence in the document) over the sample documents (6 documents split into 12 chunks).
+
+| Method | Retrieval hit | Answer correct (manual) | Answer correct (keyword check) | LLM calls (mean) | Median seconds / question |
+|---|---|---|---|---|---|
+| No RAG (LLM only) | (no retrieval) | 7 / 24 | 9 / 24 | 1.0 | 1.6 |
+| Naive | 16 / 24 | 10 / 24 | 10 / 24 | 1.0 | 0.4 |
+| HyDE | 20 / 24 | 20 / 24 | 20 / 24 | 2.0 | 2.9 |
+| Corrective | 21 / 24 | 21 / 24 | 21 / 24 | 2.8 | 1.6 |
+| Adaptive | 16 / 24 | 17 / 24 | 17 / 24 | 2.0 | 1.1 |
+
+- Setup: LLM `Llama-3-ELYZA-JP-8B` (Q4_K_M, local Ollama), embeddings `nomic-embed-text`, k = 3, temperature = 0, one run each (2026-12-28), RTX 4060 Laptop (8 GB)
+- Retrieval hit = number of questions whose answer sentence was in the evidence given to the LLM last. Not applicable to "No RAG"
+- Manual = I read every answer (`MANUAL_CORRECT` in `scripts/eval_ollama_report.py`). **This is one rater (me), not an independent judgment.** The keyword check only looks for the expected words in the answer
+- What it shows: when retrieval misses, Naive answers "no information" (retrieval hit 16 / 24; the 3 questions about Product A all missed in Naive and Adaptive, while HyDE missed 1 and Corrective missed 2). HyDE and Corrective hit more questions through the hypothetical answer or the rewritten query, and correct answers went from 10 to 20–21
+- Caveats: **one run, 24 questions, one model: not enough to rank the methods.** In Adaptive's question 12 the conclusion was right but the quoted reason was wrong. The embedding model is not strong in Japanese, so retrieval misses probably owe a lot to it, but I did not test another embedding model
+- Not measured: Graph / Hybrid (fixed small graph), Multimodal (image captions), Agentic (needs a tool-calling model and web search)
+- Reproduce: start Ollama, pull the LLM and the embedding model, run `LLM_PROVIDER=ollama OLLAMA_MODEL=<chat model> python scripts/eval_ollama.py`, then `python scripts/eval_ollama_report.py`. Per-question answers, evidence and judgments: [docs/data/rag_eval_ollama.json](docs/data/rag_eval_ollama.json)
+
 ## Figure: Why HyDE helps (and when it does not)
 
 HyDE has the LLM create a "hypothetical answer" and searches with its embedding. The figure below uses the question "Is that device water-resistant?" and compares how similar each search text is to the correct document (product). It uses the 6 sample documents split into chunks of up to 300 characters, taking the closest chunk of each document.
